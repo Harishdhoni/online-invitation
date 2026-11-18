@@ -247,6 +247,7 @@ All templates fill in the same event details (see TEMPLATES.md).
 | Celestial Night | Wedding | Indigo sky, crescent moon, the couple's initials as a constellation |
 | Vintage Postcard | Wedding | Airmail stripes, stamps, postmarks, ticket-style events |
 | Blockbuster | Wedding | A Tamil cinema poster: roll the film, a 3-2-1 leader and a gold title card; the photo as poster art between strips of film, ticket-stub showtimes, film-reel countdown, five-star reviews, THE END |
+| Together | Wedding | Scroll to bring an illustrated bride and groom together under a marigold mandap (a 3D heart pops when they meet); the photo in a rounded frame, a gold-foil scratch card for the date and muhurtham that unlocks the countdown, a celebrations timeline with 3D emoji, a heart to hold for a shower of hearts, and add to calendar, directions and share |
 | Thoranam Housewarming | Housewarming | Thoranam over the door and a kolam at the threshold, for a Gruhapravesam |
 | Paal Pongum | Housewarming | Light the stove and the milk boils over a brass pot; Athangudi tiles, a Pillaiyar suzhi (உ) emblem, palm-leaf blessings, Tamil-first |
 | Blueprint | Housewarming | For a house the family built: the plans unroll and the house draws itself; drafting title block, room-plan events, dimension-line countdown |
