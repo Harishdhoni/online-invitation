@@ -142,6 +142,8 @@ html[lang="ta"] .invited .sub{font-family:var(--ta-serif);font-style:normal;font
 /* a link that isn't open: only the message, with the couple already together */
 html.closed #intro{height:auto}
 html.closed .stage{position:relative;height:auto;min-height:100vh;min-height:100svh}
+/* the stage is as tall as its content here, so the scene gets a height of its own (the couple are sized from it) */
+html.closed .couple{flex:none;height:max(320px,calc(100vh - 300px));height:max(320px,calc(100svh - 300px))}
 html.closed .closed-note{display:block}
 html.closed .progress,html.closed .hint,html.closed .invited .sub,html.closed .couple .pop{display:none}
 html.closed main > :not(#intro),html.closed .foot{display:none}
@@ -360,6 +362,7 @@ html[lang="ta"] .foot-note{letter-spacing:.02em;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){
   #intro{height:auto}
   .stage{position:relative;height:auto;min-height:100vh;min-height:100svh}
+  .couple{flex:none;height:max(320px,calc(100vh - 260px));height:max(320px,calc(100svh - 260px))}
   .progress,.hint{display:none}
   .petals,.sound::after,.heart::before,.heart::after{display:none}
   .js .reveal{opacity:1;transform:none;transition:none}
