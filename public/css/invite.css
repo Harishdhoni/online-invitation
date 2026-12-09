@@ -32,7 +32,8 @@ html[lang="ta"] .section-sub,html[lang="ta"] .hero-tagline,html[lang="ta"] foote
 html[lang="ta"] .eyebrow,html[lang="ta"] .hero-eyebrow,html[lang="ta"] .cd-label,html[lang="ta"] .curtain-tap,
 html[lang="ta"] #hero > .scroll-cue,html[lang="ta"] .btn-ghost,html[lang="ta"] .btn-solid,html[lang="ta"] #shareBtn{letter-spacing:.02em;}
 
-.section{position:relative;width:100%;padding:5.5rem 1.5rem;}
+/* 64px above and below on phones, growing to 88px on wide screens, so sections don't float in empty colour. */
+.section{position:relative;width:100%;padding:clamp(4rem,9vw,5.5rem) 1.5rem;}
 .section > *{max-width:1180px;margin-left:auto;margin-right:auto;}
 .eyebrow{
   letter-spacing:.25em;text-transform:uppercase;font-size:.72rem;
@@ -355,7 +356,7 @@ html[lang="ta"] .event-desc{font-family:var(--tamil);font-style:normal;font-size
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 #countdown .eyebrow,#stay .eyebrow{color:#9a7a1c;}
-#countdown{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#countdown{display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .cd-grid{display:flex;justify-content:center;gap:1.4rem;flex-wrap:wrap;margin-top:1rem;}
 .cd-box{
   position:relative;width:110px;height:110px;border-radius:50%;
