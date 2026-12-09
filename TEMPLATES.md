@@ -89,7 +89,9 @@ Links to those sections (`<a href="#events">` in a menu or a scroll cue) hide wi
   should scroll by itself (a long wishes wall) needs `overflow:auto` and a height limit.
 - **Countdown**: `id="cdDays"`, `cdHours`, `cdMins`, `cdSecs`, updated every second.
 - **Guest book**: `id="wishForm"` with `id="wishName"` and `id="wishMessage"` saves wishes; optional `id="wishesMore"`
-  (show more button) and `id="wishesEmpty"` (shown when there are no wishes).
+  (show more button) and `id="wishesEmpty"` (shown when there are no wishes). A wish the guest wrote on this device gets
+  a small **✎ Edit** button (`.wi-wish-edit`, on its own `.wi-wish-edit-row` line) at the end of its item, and editing
+  adds a `.wi-editing` bar at the top of `#wishForm`. Both take the design's text colour and font, so a template needs nothing for them.
 - **Music**: `id="musicToggle"` (gets class `spinning` while playing) and `<audio id="bgMusic">`. Added automatically, as a
   round button at the bottom right, if the event has music and the template doesn't have them.
 - **Toast** messages: `id="toast"`, gets class `show`. Added automatically if missing.

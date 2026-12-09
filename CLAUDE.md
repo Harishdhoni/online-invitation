@@ -14,7 +14,7 @@ and payment, and an invitation stays closed to guests until it is marked **paid*
 
 - **No build step.** No `package.json`, no npm dependencies, no bundler, no framework, no TypeScript.
   Plain HTML, CSS and ES-module JavaScript, served as-is from `public/`.
-- **Firebase from the CDN**: Firestore (data), Auth (admin email/password, editor anonymous), AI Logic (Gemini
+- **Firebase from the CDN**: Firestore (data), Auth (admin email/password, editor and wish-writing guests anonymous), AI Logic (Gemini
   translation). It is imported from `https://www.gstatic.com/firebasejs/12.19.0/…`.
 - **Hosting**: Vercel (primary: project `online-invitation`, live at `https://invitation-five-mu.vercel.app`,
   auto-deploys on push to `main` from `github.com/Harishdhoni/online-invitation`) or Firebase Hosting. On Vercel, two
@@ -115,6 +115,11 @@ admin and editor.
 - `firebase.js`: the default Firebase app, re-exporting the Firestore and Auth functions the pages use (admin and guests).
 - `editor-firebase.js`: a separate **named app (`"editor"`)** with anonymous auth. This keeps an editor session and an
   admin session in the same browser from replacing each other. Keep the two apps separate.
+- `guest-firebase.js`: a third **named app (`"guest"`)** with anonymous auth, loaded by `invite.js` only when a guest
+  sends or corrects a wish. The wish carries that guest's `uid`; the browser remembers the ids it wrote in
+  `localStorage` `wi:mywishes:<slug>`, and those wishes get an **✎ Edit** button that puts them back in the form
+  (`#wishForm` shows an "Editing your wish · Cancel" bar; sending updates the wish). If anonymous sign-in or the
+  write fails, the wish is sent as before through the default app, without a `uid` (so it can't be edited).
 - `admin.js`: admin boot, login and the router, the events list (category filter chips, upcoming before
   past, each event's open/closed status and its extra links, **Switch off / on**), new event, delete (with its extra
   links) and the one-time legacy import. Above the list: a takings summary, status chips, search, **Export CSV**
@@ -128,8 +133,10 @@ admin and editor.
   once and follow changes made in other tabs or by customers. `onData(fn)` hears every change; `loaded` / `failed`
   say what has arrived. Admin views read from here instead of fetching.
 - `admin-templates.js`: categories, the Templates page (grouped by category, with a category dropdown that is
-  remembered for the tab in `sessionStorage` `wi:templatesCategory`), the template editor (HTML textarea,
-  upload/download, live iframe preview), `templatePicker`, `thumbnail`s and the starter import. Exports
+  remembered for the tab in `sessionStorage` `wi:templatesCategory`, and a search box), the template editor (HTML
+  textarea, upload/download, live iframe preview), `templatePicker` (with a search box above more than 6 designs),
+  `thumbnail`s and the starter import. `matchesSearch()` matches every typed word against a template's name,
+  description and id. Exports
   `CLASSIC` (id `""`). A thumbnail is the starter's screenshot (`assets/templates/<id>.webp`) while the template is
   unchanged since it was added (`createdAt` equals `updatedAt`), and Classic's; any other template gets a live
   iframe that loads when it scrolls into view. `initTemplates()` wires the Templates page and template editor once;
@@ -251,7 +258,7 @@ weddings/<slug>            one event of any category (see fields below), or an e
                            create/delete: admin, or the event's editor for extra links · update: admin, or the editor (limited)
   images/<id>              { dataUrl, w, h, updatedAt }   ids: cover, og, deity, event-<eventId>
   music/<v>_<i>            { data: Bytes }                ~900 KB chunks of one song
-  wishes/<auto>            { name, message, hidden, createdAt }
+  wishes/<auto>            { name, message, hidden, createdAt, uid?, editedAt? }   uid: the guest who wrote it
 pins/<PIN>                 { slug, createdAt }     get: any signed-in user · list/write: admin
 editors/<uid>              { pin, slug }           the user's own doc · admin can list/write
 images/, music/, wishes/   legacy top-level collections, kept so the old site and the import keep working
@@ -293,8 +300,10 @@ Event fields (`weddings/<slug>`):
   at most 2: `linksChangeOk`), change an extra link's `templateId` and `hiddenSections`, and delete one.
 - **Guest**: may `get` an event or link by slug (not list them) while it is open (`isLive`: paid, switched on, between
   its dates, and before the 15-day auto end unless `noExpiry`, all in India time), read visible wishes of an open event, and create a wish
-  of exactly `{ name (1–60), message (1–500), hidden: false, createdAt: request.time }` on an open event (not on an
-  extra link's path). An extra link needs its parent to be open too, since that is where its details are read.
+  of exactly `{ name (1–60), message (1–500), hidden: false, createdAt: request.time }`, plus `uid` (their own
+  `request.auth.uid`) when signed in anonymously, on an open event (not on an extra link's path). The guest whose
+  `uid` a visible wish carries may change only its `name` and `message` (same limits) with `editedAt: request.time`
+  while the event is open. An extra link needs its parent to be open too, since that is where its details are read.
   Images and music stay readable by id, as before.
 - `isLive` compares dates as numbers (`"2027-02-12"` → `20270212`) against `request.time` shifted to India time, so
   the rules never parse dates. `get` allows `resource == null`, so looking up a free slug isn't refused.
@@ -313,7 +322,7 @@ Event fields (`weddings/<slug>`):
   existing density: most functions have a one- or two-line lead comment.
 - **Dependencies**: avoid new ones. If you really need one, load it from a CDN at runtime (see `loadLame` in
   `audio-trim.js`, and Lenis `1.3.26` from jsDelivr in `smooth-scroll.js`). The Firebase SDK version `12.19.0` is
-  pinned in `firebase.js`, `editor-firebase.js`, `translate.js` and `assistant.js`. Bump them together.
+  pinned in `firebase.js`, `editor-firebase.js`, `guest-firebase.js`, `translate.js` and `assistant.js`. Bump them together.
 - **Old data must keep working**: read configs through `withDefaults()` / `normalize()`, and never assume a newly
   added field exists. Don't rename stored fields or collections.
 - **Bilingual content**: store it as `{ en, ta }` and read it with `tr(field, lang)`, which falls back to English. In
@@ -376,7 +385,7 @@ Without a build step there is no shared config, so these are duplicated on purpo
 | Live site URL | `firebase-config.js` `SITE_URL` · `og:image` / `og:url` in `public/index.html` · `og:image` in `home.html` and `showcase.html` |
 | Slug and id rules | `defaults.js` `isValidSlug` / `isValidId` · `api/_firestore.js` · the `vercel.json` rewrite regex |
 | Reserved slugs | `RESERVED_SLUGS` in `defaults.js`. Add every new top-level page or folder in `public/` |
-| Firebase SDK version | `firebase.js` · `editor-firebase.js` · `translate.js` · `assistant.js` |
+| Firebase SDK version | `firebase.js` · `editor-firebase.js` · `guest-firebase.js` · `translate.js` · `assistant.js` |
 | What the assistant knows | `assistant-guide.js` (button, tab and section names, element ids its shortcuts click, section ids such as `#features` and `#how` in `home.html`) · the pages it describes · `PRODUCT.md`. Rename a button or tab and the guide must follow |
 | Corner dock above the save bar | `--dock-bottom` in `admin.css` (80px) · the `.savebar` height in `admin.css` |
 | Template hooks | `invite.js` (the implementation) · `TEMPLATES.md` · the Hooks `<details>` in `admin.html` · `templates/blank.html` |
@@ -392,7 +401,7 @@ Without a build step there is no shared config, so these are duplicated on purpo
 | Customer message placeholders | `customerMessage()` / `MESSAGE_PLACEHOLDERS` in `admin-access.js` · the hint under the message box in `admin.html` |
 | Design screenshots | `public/assets/templates/<id>.webp`, one per entry in `starters.json` plus `classic` (also the admin and editor thumbnails of unchanged starters) |
 | Brand logo and favicon | `public/favicon.ico` and `public/assets/brand/` (`mark.png` for `.brand`, `logo.png` for `.logo`, `apple-touch-icon.png`, `og-card.jpg` for the `og:image` of `home.html` and `showcase.html`), all cut from one logo image · the icon `<link>`s in every page in `public/`. Templates have none and get `/favicon.ico`. `assets/emblem.svg` is Classic's default deity image, not the logo |
-| Wish limits (60 / 500) | `firestore.rules` (both wish blocks) · `maxlength` in templates and `index.html` · `sendWish()` in `invite.js` |
+| Wish limits (60 / 500) | `firestore.rules` (both wish blocks, and the writer's update) · `maxlength` in templates and `index.html` · `sendWish()` in `invite.js` |
 | Size limits | Images: `image-utils.js` (900K-char data URL). Music: `MUSIC_*` in `event-editor.js` (900 KB chunks, 10 MB saved, 60 MB source). Template: `MAX_HTML` in `admin-templates.js` (900 KB) |
 | Setup steps | `SETUP.md`, whenever rules, Firebase console steps or admin buttons change |
 

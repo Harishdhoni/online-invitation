@@ -51,7 +51,9 @@ Every event's page has these parts. Each template decides which parts to show an
   venue name, address, an optional description and a **Get Directions** button that opens Google Maps.
 - **Countdown**: days, hours, minutes and seconds until the main date and time (India time).
 - **Guest book**: guests leave a wish (name up to 60 characters, message up to 500). The wall shows the newest
-  visible wishes, 30 at a time, with **Show more**. A new wish appears immediately.
+  visible wishes, 30 at a time, with **Show more**. A new wish appears immediately. A guest who made a mistake can
+  tap **✎ Edit** on their own wish (on the same phone or browser) to correct the name or message while the invitation
+  is open; no one else can change it.
 - **Help & contacts**: a message for guests travelling from out of town, and coordinators with tap-to-call numbers.
 - **Footer**: the hashtag and a thank-you line.
 - **Controls**: an EN / தமிழ் switch (remembered on that device), **Copy Invite Link** (always the live link), and a

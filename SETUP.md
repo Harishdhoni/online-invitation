@@ -54,7 +54,8 @@ Go to https://console.firebase.google.com
 1. **Create a project** (or open your existing one). Google Analytics is not needed.
 2. **Build → Firestore Database → Create database** → *Production mode* → location **asia-south1 (Mumbai)**.
 3. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable.**
-   Also enable **Anonymous** here — the PIN editor page (section 9) signs editors in that way.
+   Also enable **Anonymous** here — the PIN editor page (section 9) signs editors in that way, and guests who send a
+   wish are signed in that way so they can correct their own wish later.
 4. **Authentication → Users → Add user** → your admin email + a strong password.
    Copy the **User UID** shown in the list.
 5. **Build → AI Logic → Get started → Gemini Developer API** (free, no card). This powers the admin

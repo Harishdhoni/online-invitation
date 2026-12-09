@@ -217,12 +217,16 @@ service cloud.firestore {
       // while the event is open; only the admin can see hidden ones, hide/unhide, or delete.
       // The admin can also create wishes as-is (used when importing the old invitation).
       // An editor can see hidden wishes and hide, unhide or delete them, but not rewrite them.
+      // A wish sent by a guest signed in anonymously carries their uid; that guest alone may correct its name and
+      // message (with editedAt) while the event is open and the wish isn't hidden.
       match /wishes/{wishId} {
         allow read: if (resource.data.hidden == false && isLive(get(weddingPath(weddingId)).data))
           || isAdmin() || isEditorOf(weddingId);
 
         allow create: if isAdmin() || (
-          request.resource.data.keys().hasOnly(['name', 'message', 'createdAt', 'hidden'])
+          request.resource.data.keys().hasOnly(['name', 'message', 'createdAt', 'hidden', 'uid'])
+          && (!request.resource.data.keys().hasAny(['uid'])
+            || (request.auth != null && request.resource.data.uid == request.auth.uid))
           && request.resource.data.name is string
           && request.resource.data.name.size() > 0
           && request.resource.data.name.size() <= 60
@@ -236,7 +240,19 @@ service cloud.firestore {
         );
 
         allow update: if isAdmin() || (isEditorOf(weddingId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']))
+          || (request.auth != null
+            && resource.data.get('uid', '') == request.auth.uid
+            && resource.data.hidden == false
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'message', 'editedAt'])
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0
+            && request.resource.data.name.size() <= 60
+            && request.resource.data.message is string
+            && request.resource.data.message.size() > 0
+            && request.resource.data.message.size() <= 500
+            && request.resource.data.editedAt == request.time
+            && isLive(get(weddingPath(weddingId)).data));
         allow delete: if isAdmin() || isEditorOf(weddingId);
       }
     }

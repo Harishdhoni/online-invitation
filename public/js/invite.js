@@ -204,17 +204,25 @@ function grabList(name, id){
 
 // Re-render a list from the template's <template> (or the Classic markup). Items that were
 // already revealed stay revealed, so switching language doesn't replay the animation.
-function renderList(name, items, item, classic){
+// decorate(node, x), if given, can add to each item once it is in the list.
+function renderList(name, items, item, classic, decorate){
   const l = lists[name];
   if(!l) return;
   const shown = l.box.dataset.shown === "1" || !!l.box.querySelector(".reveal.in");
   [...l.box.children].forEach(c => { if(c !== l.tpl) c.remove(); });
   items.forEach((x, i) => {
-    if(!l.tpl) return l.box.append(classic(x, i));
-    const copy = l.tpl.content.cloneNode(true);
-    fill(copy, item(x, i));
-    translate(copy);
-    l.box.append(copy);
+    let node;
+    if(l.tpl){
+      const copy = l.tpl.content.cloneNode(true);
+      fill(copy, item(x, i));
+      translate(copy);
+      node = copy.firstElementChild;
+      l.box.append(copy);
+    } else {
+      node = classic(x, i);
+      l.box.append(node);
+    }
+    if(decorate && node) decorate(node, x);
   });
   if(shown){
     l.box.dataset.shown = "1";
@@ -340,13 +348,28 @@ function renderParts(){
 }
 
 function renderWishes(){
+  // A wish this browser wrote gets an Edit button, so its writer can correct it.
+  const mine = preview ? new Set() : new Set(myWishIds());
   renderList("wishes", wishes, w => ({ fields: { message: w.message, name: w.name } }), w => {
     const card = el("div", "wish-card");
     card.append(el("p", "", `“${w.message}”`), el("span", "", "— " + w.name));
     return card;
+  }, (node, w) => {
+    if(!w.id || !mine.has(w.id)) return;
+    addWishEditStyle();
+    const btn = el("button", "wi-wish-edit", "✎ " + T().editWish);
+    btn.type = "button";
+    btn.addEventListener("click", () => startEditing(w));
+    // Its own line, so it never runs into the name; the row keeps the card's alignment.
+    const row = el("div", "wi-wish-edit-row");
+    row.append(btn);
+    node.append(row);
   });
   const empty = $("wishesEmpty");
   if(empty){ empty.hidden = wishes.length > 0; setShown(empty, !wishes.length); }
+  // The "Editing your wish" bar follows the language too.
+  const bar = $("wishForm")?.querySelector(".wi-editing");
+  if(bar){ bar.firstChild.textContent = T().editingWish; bar.lastChild.textContent = T().cancelEdit; }
 }
 
 // Built-in UI text for data-i18n hooks, in the page or in a newly copied list item.
@@ -742,11 +765,99 @@ function loadLocalWishes(){
   renderWishes();
 }
 
+// The wishes this browser wrote to this event (their ids, newest first), so their writer can correct them. Each one
+// carries the guest's anonymous uid, and the rules let only that uid change its name and message.
+const MY_WISHES = () => "wi:mywishes:" + dataSlug();
+function myWishIds(){
+  try { return JSON.parse(store.get(MY_WISHES())) || []; } catch { return []; }
+}
+function rememberWish(id){
+  const ids = myWishIds().filter(x => x !== id);
+  store.set(MY_WISHES(), JSON.stringify([id, ...ids].slice(0, 50)));
+}
+
+let guest = null;     // the guest Firebase app (guest-firebase.js), loaded with the first wish
+let editing = null;   // the wish being corrected: { id }
+
+// The guest app, signed in anonymously. The session is kept in the browser, so a guest who comes back is the same
+// writer and can still correct their wishes.
+async function guestApp(){
+  guest ||= await import("./guest-firebase.js");
+  await guest.auth.authStateReady();
+  if(!guest.auth.currentUser) await guest.signInAnonymously(guest.auth);
+  return guest;
+}
+
+// Fixed markup and styles for the Edit button and the "Editing your wish" bar. They take the design's text colour
+// and font, so they suit every template.
+const WISH_EDIT_CSS = `
+#wishesWall .wi-wish-edit-row{display:block;flex-basis:100%;width:100%;margin:10px 0 0;padding:0;line-height:1}
+#wishesWall .wi-wish-edit{display:inline-flex;align-items:center;gap:4px;margin:0;padding:4px 12px;border:1px solid currentColor;
+  border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.3;letter-spacing:normal;
+  text-transform:none;opacity:.72;cursor:pointer;box-shadow:none;width:auto;min-height:0}
+#wishesWall .wi-wish-edit:hover,#wishesWall .wi-wish-edit:focus-visible{opacity:1}
+#wishForm .wi-editing{display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1;flex:1 1 100%;
+  margin:0 0 10px;padding:8px 12px;border:1px dashed currentColor;border-radius:12px;font-size:13px;line-height:1.4;text-align:left}
+#wishForm .wi-editing button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600}
+`;
+function addWishEditStyle(){
+  if($("wiWishEditStyle")) return;
+  const style = el("style", "", WISH_EDIT_CSS);
+  style.id = "wiWishEditStyle";
+  (document.head || document.documentElement).append(style);
+}
+
+// Puts a wish back in the form for its writer to correct; sending the form then updates it instead of adding one.
+function startEditing(w){
+  const form = $("wishForm"), nameIn = $("wishName"), msgIn = $("wishMessage");
+  if(!form || !nameIn || !msgIn) return;
+  editing = { id: w.id };
+  nameIn.value = w.name;
+  msgIn.value = w.message;
+  // Templates that count characters or grow the box listen for input.
+  [nameIn, msgIn].forEach(n => n.dispatchEvent(new Event("input", { bubbles: true })));
+  addWishEditStyle();
+  let bar = form.querySelector(".wi-editing");
+  if(!bar){
+    bar = el("div", "wi-editing");
+    const cancel = el("button");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { stopEditing(); form.reset(); });
+    bar.append(el("span"), cancel);
+    form.prepend(bar);
+  }
+  bar.firstChild.textContent = T().editingWish;
+  bar.lastChild.textContent = T().cancelEdit;
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  msgIn.focus({ preventScroll: true });
+}
+function stopEditing(){
+  editing = null;
+  $("wishForm")?.querySelector(".wi-editing")?.remove();
+}
+
+async function updateWish(form, name, message){
+  try {
+    const g = await guestApp();
+    await g.updateDoc(g.doc(g.db, "weddings", dataSlug(), "wishes", editing.id), {
+      name, message, editedAt: g.serverTimestamp()
+    });
+    stopEditing();
+    form.reset();
+    showToast(T().wishUpdated);
+  } catch(err){
+    console.warn("wish not updated", err);
+    showToast(T().wishUpdateFailed);
+  }
+}
+
 async function sendWish(e){
   e.preventDefault();
   const nameIn = $("wishName"), msgIn = $("wishMessage");
   const name = nameIn.value.trim().slice(0, 60), message = msgIn.value.trim().slice(0, 500);
   if(!name || !message) return;
+  if(editing && fb && !preview) return updateWish(e.target, name, message);
+  stopEditing();
 
   e.target.reset();
   if(preview){
@@ -762,8 +873,20 @@ async function sendWish(e){
     renderWishes();
     return;
   }
-  // The live listener shows the new wish immediately (Firestore applies local
-  // writes before the server confirms); this await only catches rejections.
+  // Sent from the guest app with the guest's uid, so its writer can correct it later; the wish shows once the server
+  // has it. If that can't be done (anonymous sign-in off, or rules from before editing), it is sent as before,
+  // without a writer: the live listener shows it at once, and the await only catches rejections.
+  try {
+    const g = await guestApp();
+    const ref = await g.addDoc(g.collection(g.db, "weddings", dataSlug(), "wishes"), {
+      name, message, hidden: false, createdAt: g.serverTimestamp(), uid: g.auth.currentUser.uid
+    });
+    rememberWish(ref.id);
+    renderWishes();
+    return;
+  } catch(err){
+    console.warn("wish not sent as editable; sending it plainly", err);
+  }
   try {
     await fb.addDoc(fb.collection(weddingDoc(), "wishes"), {
       name, message, hidden: false, createdAt: fb.serverTimestamp()
