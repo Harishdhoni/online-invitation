@@ -107,9 +107,30 @@ export function templatePicker({ templates, category, selected, onChange, name =
     wrap.append(empty);
     return wrap;
   }
+  // With more than a handful of designs, a search box above the cards narrows them by name or style.
+  const picks = [];
+  if(list.length > 6){
+    const bar = el("div", "picker-search");
+    const box = Object.assign(el("input"), { type: "search", placeholder: `Search ${list.length} designs by name or style` });
+    box.setAttribute("aria-label", "Search designs");
+    const none = el("p", "muted");
+    none.hidden = true;
+    box.addEventListener("input", () => {
+      const query = box.value.trim();
+      let n = 0;
+      picks.forEach(([t, card]) => { const hit = matchesSearch(t, query); card.hidden = !hit; if(hit) n++; });
+      none.textContent = `No designs match “${query}”.`;
+      none.hidden = !!n;
+    });
+    // Enter in the box would submit the form around the picker (New event, Add link).
+    box.addEventListener("keydown", e => { if(e.key === "Enter") e.preventDefault(); });
+    bar.append(box, none);
+    wrap.append(bar);
+  }
   list.forEach(t => {
     const used = t.id !== selected && taken.includes(t.id);
     const card = el("label", "pick-card" + (used ? " taken" : ""));
+    picks.push([t, card]);
     const radio = Object.assign(el("input"), { type: "radio", name, value: t.id, checked: t.id === selected, disabled: used });
     radio.addEventListener("change", () => { if(radio.checked) onChange(t.id); });
     const info = el("div", "pick-info");
@@ -128,6 +149,15 @@ export function templatePicker({ templates, category, selected, onChange, name =
 const CATEGORY_KEY = "wi:templatesCategory";
 let shownCategory = "all";
 try { shownCategory = sessionStorage.getItem(CATEGORY_KEY) || "all"; } catch(e){}
+let searchText = "";   // what is typed in the Templates page's search box
+
+// True when every word typed appears in the template's name, description or id, so "gold temple" finds Temple Gold.
+export function matchesSearch(t, text){
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  if(!words.length) return true;
+  const hay = [t.name, t.description, t.id || "classic"].join(" ").toLowerCase();
+  return words.every(w => hay.includes(w));
+}
 
 // Wires the Templates page and the template editor once, when the admin page starts.
 export function initTemplates(){
@@ -136,6 +166,7 @@ export function initTemplates(){
     try { sessionStorage.setItem(CATEGORY_KEY, shownCategory); } catch(err){}
     showGroups();
   });
+  $("templateSearch").addEventListener("input", e => { searchText = e.target.value; showGroups(); });
   $("newCategoryBtn").addEventListener("click", () => {
     $("newCategoryForm").reset();
     $("newCategoryError").textContent = "";
@@ -187,6 +218,7 @@ export function renderTemplates(){
 }
 
 // The category dropdown lists every category with its template count, and only the chosen one's group shows.
+// The search box then hides the cards that don't match, and any group left with none.
 // If the chosen category is gone (deleted or renamed away), the page goes back to showing all of them.
 function showGroups(){
   if(shownCategory !== "all" && !groups.some(g => g.cat.id === shownCategory)) shownCategory = "all";
@@ -196,9 +228,27 @@ function showGroups(){
     ...groups.map(g => option(g.cat.id, `${g.cat.name} (${g.list.length})`)));
   $("templateCategory").value = shownCategory;
   const picked = groups.find(g => g.cat.id === shownCategory);
-  const n = picked ? picked.list.length : total;
-  $("templateCount").textContent = `Showing ${n} template${n === 1 ? "" : "s"}` + (picked ? ` in ${picked.cat.name}` : " in all categories");
-  sections.forEach((s, id) => { s.hidden = shownCategory !== "all" && id !== shownCategory; });
+  const query = searchText.trim();
+  let n = 0;
+  groups.forEach(g => {
+    let shown = 0;
+    g.list.forEach(t => {
+      const hit = matchesSearch(t, query);
+      const card = cards.get(cardKey(t));
+      if(card) card.hidden = !hit;
+      if(hit) shown++;
+    });
+    const inCategory = shownCategory === "all" || g.cat.id === shownCategory;
+    const section = sections.get(g.cat.id);
+    if(section) section.hidden = !inCategory || (!!query && !shown);
+    if(inCategory) n += shown;
+  });
+  const where = picked ? ` in ${picked.cat.name}` : " in all categories";
+  $("templateCount").textContent = query
+    ? `${n} template${n === 1 ? "" : "s"} matching “${query}”${where}`
+    : `Showing ${n} template${n === 1 ? "" : "s"}${where}`;
+  $("templateNoMatch").textContent = `No templates match “${query}”${where}. Try another word, or pick “All categories”.`;
+  show("templateNoMatch", !!query && !n);
 }
 
 function templateGroup(cat, list, kept){
