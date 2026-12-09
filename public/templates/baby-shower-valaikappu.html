@@ -125,19 +125,20 @@ button,input,textarea{font:inherit;color:inherit}
 .vb{
   position:absolute;left:50%;top:calc(100% - 66px - var(--i)*15px);width:var(--B);height:var(--B);
   margin:calc(var(--B) / -2) 0 0 calc(var(--B) / -2);transform-style:preserve-3d;transform:rotateX(70deg);
-  animation:shine 7s linear infinite;animation-delay:calc(var(--i)*-.8s);
 }
 .vb i{position:absolute;inset:0;transform-style:preserve-3d}
-.vb .gl{--t:12px}
+/* The light runs round each bangle by turning its rings (the rotate property, beside the layers' translateZ), which the
+   compositor does; animating the gloss's starting angle instead repainted all 27 masked gradients every frame */
+.vb .gl{--t:12px;animation:shine 7s linear infinite;animation-delay:calc(var(--i)*-.8s)}
 .vb i:nth-child(1){transform:translateZ(-9px);filter:brightness(.5)}
 .vb i:nth-child(2){transform:translateZ(-4.5px);filter:brightness(.74)}
-@keyframes shine{to{--r:360deg}}
+@keyframes shine{to{rotate:360deg}}
 .tap-ring{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:ring 2.2s ease-out infinite;pointer-events:none}
 @keyframes ring{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
 .intro-hint{margin-top:6px;font-weight:600;font-size:1rem;color:var(--ink-2)}
 .intro-hint .ta{display:block;font-size:1.15rem;color:var(--red-d)}
 .open .intro-kicker,.open .intro-word,.open .intro-title,.open .intro-hint,.open .tap-ring,.open .plate{opacity:0;transition:opacity .4s ease .5s}
-.open .vb,.open .tap-ring{animation:none}
+.open .vb .gl,.open .tap-ring{animation:none}
 .glint{position:fixed;z-index:60;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;
   filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px rgba(243,210,122,.95))}
 .glint::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 30%,#fff6cf 55%,#f3d27a 85%);
