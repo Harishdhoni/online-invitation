@@ -33,6 +33,8 @@
     "description": "Modern and minimal on warm white: a single-line arch draws itself over the couple as they meet. An offset-outline photo frame, numbered sections, thin countdown numerals and a heart you hold for a quiet shower." },
   { "id": "moonlit-garden", "file": "wedding-moonlit-garden.html", "name": "Moonlit Garden", "category": "wedding",
     "description": "A garden by moonlight: the moon rises behind a wisteria arbor, fairy lights come on and fireflies gather as the couple meet. A full-moon photo frame, silver foil and a moon you hold to send up a shower of stars." },
+  { "id": "love-in-motion", "file": "wedding-love-in-motion.html", "name": "Love in Motion", "category": "wedding",
+    "description": "A motion poster in bold type: the couple's photo shows through their names, then you dive into the heart and the date rises. Ribbons that race as you scroll, a rolling countdown, sideways celebration cards and a sparkler to draw with." },
   { "id": "thoranam-housewarming", "file": "housewarming-mango-marigold.html", "name": "Thoranam Housewarming", "category": "housewarming",
     "description": "Mango-leaf and marigold thoranam over the door and a kolam at the threshold, for a Gruhapravesam." },
   { "id": "paal-pongum", "file": "housewarming-paal-pongum.html", "name": "Paal Pongum", "category": "housewarming",

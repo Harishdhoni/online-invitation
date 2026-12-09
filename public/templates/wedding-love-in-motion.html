@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<!--
+  Love in Motion — wedding template
+  A motion poster rather than a painted scene: big moving type on ink black, a kumkum-to-marigold-to-rani-pink "silk"
+  gradient that keeps flowing, and film grain. Opening: words drift across the screen in outline and a ring of words
+  turns around the couple's initials; tapping it sends a silk wipe out from the button. Hero: the two names fill the
+  screen in tall type with the couple's photo showing only through the letters and a heart between them; as you scroll
+  the page dives into the heart until the photo fills the screen, then the date rises over it with a turning "save the
+  date" seal. Then the message lights up word by word as you read, two ribbons cross the page and run faster when you
+  scroll (and turn back when you scroll up), the countdown rolls like a slot machine, the celebrations slide sideways
+  past the screen as you scroll down (each card swings on an arc as it passes), a dotted pad where guests draw with a
+  sparkler, wishes that fly in, contacts, add to calendar / directions / share, the hashtag running in giant type and a
+  turning seal with the initials.
+  Without a photo the letters show the moving silk gradient instead.
+  Palette: ink #0e0b0c · card #181214 · cream #f6eedf · kumkum #ff3b30 · saffron #ff7a1c · marigold #ffb21c · rani #ff2e7e
+  Fonts:   Anton (names, headings, numbers) · Fraunces (message, accents) · Manrope (labels, body) ·
+           Noto Sans Tamil / Noto Serif Tamil (Tamil)
+  3D emoji: only for event icons, Fluent Emoji 3D (MIT) from jsDelivr; an icon that can't load shows the plain emoji.
+  All other artwork is drawn here.
+  A wedding template for the invitation site; it follows TEMPLATES.md, and js/invite.js fills in the names, title,
+  verse, date, photo, events, countdown, wishes and contacts. Labels with data-ta switch to Tamil with the தமிழ் button.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0b0c">
+<title>Wedding — Love in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;700;800&family=Noto+Serif+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  /* Runs before paint: mark JS, and decide whether the opening is shown (not in admin previews or frames). */
+  (function(){
+    var d=document.documentElement, skip=/[?&]preview/.test(location.search);
+    try{ skip=skip||window.self!==window.top; }catch(e){ skip=true; }
+    d.className+=" js"+(skip?"":" intro-open");
+  })();
+</script>
+<style>
+:root{
+  --ink:#0e0b0c; --ink2:#181214; --ink3:#241b1e; --line:rgba(246,238,223,.12); --line2:rgba(246,238,223,.24);
+  --cream:#f6eedf; --mute:#b9ad9c; --dim:#8a7f72;
+  --kumkum:#ff3b30; --saffron:#ff7a1c; --marigold:#ffb21c; --rani:#ff2e7e;
+  /* the silk: kumkum, saffron, marigold, rani pink. The 90deg copy tiles seamlessly, so it can flow. */
+  --silk:linear-gradient(115deg,#ff3b30,#ff7a1c 30%,#ffb21c 55%,#ff2e7e 100%);
+  --silk-x:linear-gradient(90deg,#ff3b30,#ff7a1c 25%,#ffb21c 50%,#ff2e7e 75%,#ff3b30);
+  --display:'Anton','Noto Sans Tamil',Impact,'Arial Narrow',sans-serif;
+  --serif:'Fraunces','Noto Serif Tamil',Georgia,serif;
+  --sans:'Manrope','Noto Sans Tamil',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ta-display:'Noto Sans Tamil','Manrope',sans-serif;
+  --ta-serif:'Noto Serif Tamil','Noto Sans Tamil',serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--ink)}
+body{margin:0;min-height:100vh;background:var(--ink);color:var(--cream);font:500 16px/1.6 var(--sans);font-variant-numeric:lining-nums}
+html.intro-open,html.intro-open body{overflow:hidden}
+img{max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.e3d{display:inline-block;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.silk-text{background:var(--silk-x);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:silk 6s linear infinite}
+@keyframes silk{to{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* film grain over everything, and the reading progress along the top */
+.grain{position:fixed;inset:-50%;z-index:95;pointer-events:none;opacity:.075;animation:grain 1.1s steps(5) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-2%,5%)}80%{transform:translate(4%,-1%)}}
+#prog{position:fixed;left:0;top:0;z-index:96;width:100%;height:3px;background:var(--silk-x);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+
+/* shared section pieces */
+.sec{position:relative;max-width:640px;margin:0 auto;padding:96px 22px;overflow-x:clip}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0;font:800 11px/1.3 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--marigold)}
+.eyebrow::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--silk);box-shadow:0 0 14px rgba(255,122,28,.75);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35;transform:scale(.7)}}
+html[lang="ta"] .eyebrow{letter-spacing:.04em;font-size:13px;font-weight:700}
+/* kinetic headings: the script wraps each word in .w (a mask) and each letter in .ch, which rises in turn; a fast
+   scroll leans them (--sk) */
+.kh{--sk:0deg;margin:14px 0 0;font:400 clamp(3.1rem,15.5vw,6rem)/.92 var(--display);text-transform:uppercase;letter-spacing:.004em;color:var(--cream);
+  transform:skewY(var(--sk));transform-origin:0 50%;transition:transform .2s linear}
+html[lang="ta"] .kh{font:800 clamp(1.75rem,8.2vw,2.8rem)/1.3 var(--ta-display);text-transform:none}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .04em .05em;margin:-.1em -.04em -.05em}
+.ch{display:inline-block}
+.js .kh .ch{transform:translateY(108%) rotate(7deg);transition:transform .95s var(--spring);transition-delay:calc(var(--i,0) * 34ms)}
+.js .kh.in .ch{transform:none}
+.kh .gr{background:var(--silk-x);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lede{margin:18px 0 0;max-width:34ch;font:italic 400 1.2rem/1.5 var(--serif);color:var(--mute)}
+html[lang="ta"] .lede{font:400 .95rem/1.8 var(--ta-display)}
+
+/* reveal on scroll (js/invite.js adds .in); headings animate their letters instead */
+.js .reveal:not(.kh){opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform 1s var(--ease)}
+.js .reveal.in:not(.kh){opacity:1;transform:none}
+
+.lang{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line2);background:rgba(14,11,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lang-btn{border:0;background:none;cursor:pointer;min-width:44px;min-height:34px;padding:4px 12px;border-radius:999px;font:700 11.5px/1 var(--sans);letter-spacing:.06em;color:var(--mute);transition:background .3s,color .3s}
+.lang-btn.active{background:var(--cream);color:var(--ink)}
+
+/* ------------------------------ opening ------------------------------ */
+#curtain-overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:76px 20px 52px;
+  background:radial-gradient(42rem 34rem at 50% 50%,#22171a,var(--ink) 72%);text-align:center;overflow:hidden}
+#curtain-overlay.open{pointer-events:none;opacity:0;transition:opacity .45s ease 1s}
+#curtain-overlay.hidden{display:none}
+.ov-lang{position:absolute;top:16px;right:16px;z-index:3}
+/* outline words drifting across, row against row */
+.drift{position:absolute;inset:-30% -60%;z-index:0;display:flex;flex-direction:column;justify-content:center;gap:1vh;transform:rotate(-11deg);pointer-events:none}
+.dr{width:max-content;margin:0;white-space:nowrap;font:400 clamp(4.6rem,23vw,9.5rem)/1.02 var(--display);text-transform:uppercase;color:transparent;
+  -webkit-text-stroke:1px rgba(246,238,223,.1);animation:drift 40s linear infinite}
+.dr:nth-child(even){animation-direction:reverse;-webkit-text-stroke-color:rgba(255,178,28,.15)}
+.dr:nth-child(3){animation-duration:52s}
+@keyframes drift{to{transform:translateX(-50%)}}
+.ov-k{position:relative;z-index:2;margin:0;padding-left:.42em;font:800 11px/1.4 var(--sans);letter-spacing:.42em;text-transform:uppercase;color:var(--marigold)}
+html[lang="ta"] .ov-k{letter-spacing:.04em;font-size:13.5px;padding:0}
+/* the play button: a ring of words turning round the initials */
+.play{position:relative;z-index:2;flex:none;width:min(66vw,260px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;
+  -webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease)}
+.play::before{content:"";position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle,rgba(255,122,28,.24),rgba(255,46,126,.08) 58%,transparent 72%);animation:breathe 2.6s ease-in-out infinite}
+.play::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1px solid rgba(255,178,28,.5);animation:ping 2.6s ease-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.7}}
+@keyframes ping{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.play:hover{transform:scale(1.03)}
+.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:spin 18s linear infinite}
+.ring text{font:700 12.5px var(--sans);fill:var(--cream)}
+.mono-i{position:relative;z-index:1;display:flex;align-items:baseline;gap:.04em;font:400 clamp(3.6rem,17vw,5.4rem)/1 var(--display);text-transform:uppercase}
+.mono-i span{background:var(--silk-x);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:silk 6s linear infinite}
+.mono-i i{margin:0 .05em;font:italic 300 .6em/1 var(--serif);color:var(--cream)}
+.mono-i:not(:has(span:nth-of-type(2):not([style*="none"]))) i{display:none}
+.ov-names{position:relative;z-index:2;margin:4px 0 0;font:italic 400 clamp(1.7rem,7.6vw,2.3rem)/1.15 var(--serif);color:var(--cream)}
+.ov-names .hero-amp,.hd-names .hero-amp,.foot-names .hero-amp{color:var(--marigold)}
+html[lang="ta"] .ov-names{font-style:normal;font-size:1.45rem;line-height:1.5}
+.ov-tap{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;margin:0;padding-left:.34em;font:800 11px/1 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--cream)}
+.ov-tap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--kumkum);animation:rec 1.4s ease-out infinite}
+@keyframes rec{0%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}100%{box-shadow:0 0 0 12px rgba(255,59,48,0)}}
+html[lang="ta"] .ov-tap{letter-spacing:.04em;font-size:13px;padding:0}
+/* tapping sends a silk wipe out from the button, then the opening fades */
+.wipe{position:absolute;inset:0;z-index:5;background:var(--silk);clip-path:circle(0 at var(--wx,50%) var(--wy,50%));pointer-events:none}
+#curtain-overlay.open .wipe{clip-path:circle(150vmax at var(--wx,50%) var(--wy,50%));transition:clip-path .85s cubic-bezier(.7,0,.25,1) .12s}
+#curtain-overlay.open .play{transform:scale(.88)}
+.closed-note{display:none;position:relative;z-index:2;max-width:30ch;margin:0;padding:18px 22px;border:1px solid var(--line2);border-radius:18px;background:rgba(24,18,20,.85);
+  font:500 1rem/1.65 var(--sans);color:var(--cream)}
+html.closed .closed-note{display:block}
+html.closed .ov-tap{display:none}
+
+/* ------------------------------ hero ------------------------------ */
+/* The names are white letters on a black layer that multiplies over the photo, so the photo shows only through them.
+   Scrolling scales the names around the heart's middle (--z) until the heart covers the screen. */
+.hero{position:relative;height:300vh;height:300svh}
+.h-stage{--p:0;position:sticky;top:0;height:100vh;height:100svh;min-height:520px;overflow:hidden;isolation:isolate;background:#000}
+.kn-media{position:absolute;inset:0;z-index:0;overflow:hidden}
+.silk-fill{position:absolute;inset:0;background:var(--silk-x);background-size:200% 100%;animation:silk 7s linear infinite}
+.silk-fill::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 42%,rgba(255,244,220,.5),transparent 72%)}
+.kn-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;transform:scale(calc(1.16 - var(--p) * .16));transform-origin:50% 40%}
+.kn-layer{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;mix-blend-mode:multiply;transition:opacity .9s ease}
+.s2 .kn-layer{opacity:0}
+.kn-names{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:var(--ox,50%) var(--oy,50%);transform:scale(var(--z,1))}
+.kn-n{display:inline-block;font:400 120px/.86 var(--display);text-transform:uppercase;white-space:nowrap;letter-spacing:-.004em}
+.kn-n.ta{font-family:var(--ta-display);font-weight:800;line-height:1.2}
+.kn-n .w{padding:.06em .02em .02em;margin:-.06em -.02em -.02em}
+.kn-n .ch{animation:drop 1s var(--spring) both;animation-delay:calc(var(--i,0) * 60ms + .15s)}
+.kn-n.settled .ch{animation:none}
+html.intro-open .kn-n .ch{animation-play-state:paused}
+@keyframes drop{from{transform:translateY(-110%)}}
+.kn-heart{display:block;width:clamp(48px,14vw,72px);margin:.5vh 0 .9vh;line-height:0}
+.kn-heart svg{width:100%;height:auto;overflow:visible;animation:beat 1.5s ease-in-out infinite}
+.kn-heart path{fill:#fff}
+.zooming .kn-heart svg{animation:none}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.12)}28%{transform:scale(.98)}42%{transform:scale(1.06)}}
+.h-shade{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(14,11,12,.35),rgba(14,11,12,0) 22%,rgba(14,11,12,0) 34%,rgba(14,11,12,.6) 58%,rgba(14,11,12,.95));
+  opacity:0;transition:opacity .9s ease;pointer-events:none}
+.s2 .h-shade{opacity:1}
+.h-top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 0 22px;
+  opacity:calc(1 - var(--p) * 7);transition:visibility .3s}
+.h-k{margin:0;font:800 11px/1.3 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--cream)}
+html[lang="ta"] .h-k{letter-spacing:.04em;font-size:13px}
+.h-foot{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 22px 22px;text-align:center;
+  opacity:calc(1 - var(--p) * 7);transition:visibility .3s;pointer-events:none}
+.away .h-top,.away .h-foot{visibility:hidden}
+.h-title{margin:0;font:italic 400 1.35rem/1.25 var(--serif);color:var(--marigold)}
+html[lang="ta"] .h-title{font:600 1rem/1.5 var(--ta-serif)}
+.h-dl{margin:0;font:700 11.5px/1.6 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--cream)}
+html[lang="ta"] .h-dl{letter-spacing:.02em;font-size:13px}
+.h-cue{display:flex;flex-direction:column;align-items:center;gap:8px;padding-left:.4em;font:800 9.5px/1 var(--sans);letter-spacing:.4em;text-transform:uppercase;color:var(--mute)}
+.h-cue i{width:1px;height:30px;background:linear-gradient(var(--marigold),rgba(255,178,28,0));animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:50% 0}50%{transform:scaleY(1);transform-origin:50% 0}50.1%{transform-origin:50% 100%}100%{transform:scaleY(0);transform-origin:50% 100%}}
+html[lang="ta"] .h-cue{letter-spacing:.04em;font-size:12px;padding:0}
+/* after the dive: the date rises over the photo, line by line, and a seal turns as you scroll */
+.h-date{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;padding:0 22px 30px;text-align:left;pointer-events:none}
+.h-date .ln{display:block;max-width:100%;overflow:hidden;padding:.06em 0 .04em}
+.h-date .ln > *{display:block;transform:translateY(115%);transition:transform .9s var(--ease)}
+.s2 .h-date .ln > *{transform:none}
+.s2 .h-date .ln:nth-child(2) > *{transition-delay:.07s}
+.s2 .h-date .ln:nth-child(3) > *{transition-delay:.14s}
+.s2 .h-date .ln:nth-child(4) > *{transition-delay:.21s}
+.s2 .h-date .ln:nth-child(5) > *{transition-delay:.28s}
+.h-date .eyebrow{display:flex}
+.hd-day{font:400 clamp(8rem,44vw,13rem)/.84 var(--display);letter-spacing:-.01em}
+.hd-my{font:400 clamp(2.1rem,10vw,3.4rem)/1 var(--display);text-transform:uppercase;color:var(--cream)}
+.hd-wk{margin-top:6px;font:700 12px/1.5 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--cream)}
+html[lang="ta"] .hd-wk{letter-spacing:.03em;font-size:13.5px}
+.hd-names{margin-top:8px;font:italic 400 clamp(1.6rem,7vw,2.2rem)/1.2 var(--serif);color:var(--cream)}
+html[lang="ta"] .hd-names{font-style:normal;font-size:1.3rem;line-height:1.5}
+.h-seal{position:absolute;z-index:3;top:18px;right:16px;width:112px;height:112px;display:grid;place-items:center;opacity:0;scale:.6;
+  transform:rotate(calc(var(--p) * 420deg));transition:opacity .6s ease,scale .9s var(--spring)}
+.s2 .h-seal{opacity:1;scale:1}
+.h-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.h-seal text{font:800 13px var(--sans);fill:var(--cream)}
+.h-seal::before{content:"";position:absolute;inset:26%;border-radius:50%;background:var(--silk);box-shadow:0 10px 30px -8px rgba(255,59,48,.6)}
+.h-seal b{position:relative;font:400 26px/1 var(--display);color:var(--ink);transform:rotate(calc(var(--p) * -420deg))}
+
+/* ------------------------------ message ------------------------------ */
+/* the message lights up word by word as you read it (the script adds .lit) */
+#message{padding-top:110px;padding-bottom:64px}
+.tagline{margin:22px 0 0;font:350 clamp(2.1rem,9.4vw,3.4rem)/1.12 var(--serif);letter-spacing:-.015em;color:var(--cream);font-variation-settings:"opsz" 144}
+.tagline .wd{opacity:.16;transition:opacity .4s ease}
+.tagline .wd.lit{opacity:1}
+.tagline .wd.lit:last-child{font-style:italic;color:var(--marigold)}
+html[lang="ta"] .tagline{font:500 clamp(1.3rem,5.8vw,1.75rem)/1.75 var(--ta-serif);letter-spacing:0}
+html[lang="ta"] .tagline .wd.lit:last-child{font-style:normal}
+.verse{margin:34px 0 0;padding:4px 0 4px 18px;border-left:2px solid var(--saffron);font:400 1rem/1.95 var(--ta-serif);color:var(--mute)}
+
+/* ------------------------------ ribbons ------------------------------ */
+/* two bands that cross; they run on their own, faster while you scroll, and turn back when you scroll up */
+.ribbons{position:relative;padding:44px 0 70px;overflow:hidden}
+.rb{position:relative;width:130%;margin-left:-15%;padding:13px 0 11px;overflow:hidden;white-space:nowrap}
+.rb1{z-index:2;background:var(--silk-x);background-size:50% 100%;color:var(--ink);transform:rotate(-5deg);box-shadow:0 18px 40px -16px rgba(255,59,48,.55)}
+.rb2{z-index:1;margin-top:4px;background:var(--cream);color:var(--ink);transform:rotate(3.5deg)}
+.mq{display:flex;width:max-content;will-change:transform}
+.rb-g{display:flex;align-items:center;gap:.45em;padding-right:.45em;font:400 clamp(1.7rem,7.4vw,2.6rem)/1.1 var(--display);text-transform:uppercase}
+.rb-g i{font-style:normal;font-size:.62em}
+.rb2 .rb-g{font:italic 400 clamp(1.6rem,7vw,2.4rem)/1.15 var(--serif);text-transform:none}
+.rb2 .rb-g i{color:var(--kumkum);font-style:normal}
+html[lang="ta"] .rb-g{font-family:var(--ta-display);font-weight:800;font-style:normal;font-size:clamp(1.2rem,5.2vw,1.75rem);line-height:1.45}
+html[lang="ta"] .rb-g [data-bind]{font-family:var(--display);font-weight:400}
+html[lang="ta"] .rb2 .rb-g [data-bind]{font-family:var(--serif);font-style:italic}
+
+/* ------------------------------ countdown ------------------------------ */
+/* each number rolls like a slot machine: a column of 0-9 slides to the digit (--d) */
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:34px}
+.cd{position:relative;padding:18px 2px 14px;border-radius:18px;background:var(--ink2);border:1px solid var(--line);text-align:center;overflow:hidden}
+.reel{display:flex;justify-content:center;height:1.08em;overflow:hidden;font:400 clamp(2.3rem,12vw,4.6rem)/1.08 var(--display)}
+.dg{display:block;width:.5em;height:1.08em;overflow:hidden}
+.dg b{display:flex;flex-direction:column;font-weight:400;transform:translateY(calc(var(--d,0) * -1.08em));transition:transform .85s var(--spring);
+  background:linear-gradient(180deg,#ffb21c,#ff7a1c 22%,#ff3b30 45%,#ff2e7e 68%,#ff7a1c 86%,#ffb21c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.dg i{display:block;height:1.08em;font-style:normal;text-align:center}
+.cd small{display:block;margin-top:8px;padding-left:.24em;font:800 9.5px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+html[lang="ta"] .cd small{letter-spacing:.02em;font-size:11px;padding:0}
+.cd:last-child::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--silk-x);transform-origin:0 50%;animation:sweep 1s linear infinite}
+@keyframes sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cd-when{margin:22px 0 0;font:italic 400 1.3rem/1.5 var(--serif);color:var(--mute)}
+.cd-when .sep{margin:0 .35em;color:var(--marigold)}
+.cd-when span{white-space:nowrap}
+html[lang="ta"] .cd-when{font:500 1rem/1.7 var(--ta-serif)}
+
+/* ------------------------------ celebrations ------------------------------ */
+/* The cards sit in one row. While the stage is pinned, scrolling down slides the row to the left (--hx), and each
+   card swings on an arc as it passes the middle (--r, --y, --s). */
+#events{position:relative;overflow-x:clip}
+.hz-stage{position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;padding:64px 0 44px;overflow:hidden}
+.hz-head{width:100%;max-width:640px;margin:0 auto;padding:0 22px}
+.hz-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hz-count{margin:0;font:400 1.35rem/1 var(--display);letter-spacing:.04em;color:var(--dim)}
+.hz-count b{font-weight:400;color:var(--cream)}
+#eventsGrid{position:relative;display:flex;align-items:stretch;gap:16px;width:max-content;padding:30px 22px 26px;transform:translate3d(var(--hx,0px),0,0);will-change:transform}
+.fits #eventsGrid{margin:0 auto}
+.hz-bar{width:calc(100% - 44px);max-width:596px;height:2px;margin:0 auto;background:var(--line);overflow:hidden}
+.hz-bar i{display:block;height:100%;background:var(--silk-x);transform-origin:0 50%;transform:scaleX(var(--hp,0))}
+.fits .hz-bar,.fits .hz-count{visibility:hidden}
+.ev{--r:0deg;--y:0px;--s:1;position:relative;flex:none;display:flex;flex-direction:column;width:min(78vw,350px);padding:22px;border-radius:26px;
+  background:var(--ink2);border:1px solid var(--line);color:var(--cream);transform:translateY(var(--y)) rotate(var(--r)) scale(var(--s));transform-origin:50% 120%}
+.ev:nth-of-type(even){background:var(--silk);color:var(--ink);border-color:transparent}
+.ev-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ev-no{font:400 5.2rem/.8 var(--display);letter-spacing:-.01em;color:transparent;-webkit-text-stroke:1.2px var(--marigold)}
+.ev:nth-of-type(even) .ev-no{-webkit-text-stroke-color:var(--ink)}
+.ev-ic{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(246,238,223,.07);border:1px solid var(--line2);font-size:28px;line-height:1}
+.ev:nth-of-type(even) .ev-ic{background:rgba(14,11,12,.1);border-color:rgba(14,11,12,.22)}
+.ev-ic img{width:36px;height:36px;object-fit:contain}
+.ev-ic img:not(.e3d){width:100%;height:100%;object-fit:cover;border-radius:50%}
+.ev-name{margin:22px 0 0;font:400 clamp(2.1rem,10vw,2.8rem)/.96 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+html[lang="ta"] .ev-name{font:800 1.4rem/1.4 var(--ta-display);text-transform:none}
+.ev-when{margin:12px 0 0;font:800 11px/1.5 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--marigold)}
+.ev:nth-of-type(even) .ev-when{color:var(--ink)}
+html[lang="ta"] .ev-when{letter-spacing:.02em;font-size:12.5px}
+.ev-when:not(.noparse) .raw{display:none}
+.ev-when.noparse .ds,.ev-when.noparse [data-field="weekday"],.ev-when.noparse [data-field="day"],.ev-when.noparse [data-field="mon"],.ev-when.noparse [data-field="year"]{display:none !important}
+.ev-rule{display:block;height:1px;margin:18px 0 14px;background:var(--line2)}
+.ev:nth-of-type(even) .ev-rule{background:rgba(14,11,12,.28)}
+.ev-time{margin:0;font:400 1.8rem/1.05 var(--display);letter-spacing:.01em}
+html[lang="ta"] .ev-time{font:800 1.2rem/1.45 var(--ta-display)}
+.ev-place{margin:8px 0 0;font:500 1.25rem/1.3 var(--serif)}
+html[lang="ta"] .ev-place{font:600 1.02rem/1.6 var(--ta-serif)}
+.ev-venue{margin:4px 0 0;font:500 14px/1.5 var(--sans);color:var(--mute)}
+.ev:nth-of-type(even) .ev-venue{color:rgba(14,11,12,.72)}
+.ev-desc{margin:12px 0 0;font:italic 400 1.1rem/1.45 var(--serif);color:var(--mute)}
+.ev:nth-of-type(even) .ev-desc{color:rgba(14,11,12,.8)}
+html[lang="ta"] .ev-desc{font:400 .92rem/1.7 var(--ta-display)}
+.ev-sp{flex:1;min-height:18px}
+.ev-map{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--cream);color:var(--ink);
+  text-decoration:none;font:800 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;transition:transform .35s var(--spring)}
+.ev:nth-of-type(even) .ev-map{background:var(--ink);color:var(--cream)}
+.ev-map svg{width:16px;height:16px;transition:transform .35s var(--spring)}
+.ev-map:hover{transform:scale(1.05)}
+.ev-map:hover svg{transform:translateX(4px)}
+html[lang="ta"] .ev-map{letter-spacing:.02em;font-size:12.5px}
+/* one under another when motion is reduced */
+.flat{height:auto !important}
+.flat .hz-stage{position:relative;top:0 !important;min-height:0;padding-top:96px}
+.flat #eventsGrid{flex-direction:column;width:auto;max-width:640px;margin:0 auto;transform:none}
+.flat .ev{width:auto;transform:none}
+.flat .hz-bar,.flat .hz-count{display:none}
+
+/* ------------------------------ blessings ------------------------------ */
+/* a pad of kolam dots to draw on with a sparkler (a canvas the script draws the sparks on) */
+.spark-pad{position:relative;height:250px;margin-top:28px;border-radius:26px;overflow:hidden;border:1px solid var(--line);touch-action:none;cursor:crosshair;
+  background:radial-gradient(80% 70% at 50% 50%,#21181b,var(--ink2))}
+.spark-pad::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(246,238,223,.24) 1.3px,transparent 1.7px) center/26px 26px;pointer-events:none}
+.spark-pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.sp-hint{position:absolute;left:0;right:0;bottom:14px;margin:0;padding-left:.28em;text-align:center;font:800 10px/1.3 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--mute);
+  pointer-events:none;transition:opacity .5s}
+html[lang="ta"] .sp-hint{letter-spacing:.03em;font-size:12px;padding:0}
+.spark-pad.drawn .sp-hint{opacity:0}
+.wishes-empty{margin:26px 0 0;font:italic 400 1.2rem/1.5 var(--serif);color:var(--marigold)}
+html[lang="ta"] .wishes-empty{font:500 .95rem/1.7 var(--ta-display)}
+.wish-form{display:grid;gap:16px;margin-top:40px}
+.field{display:block}
+.field span{display:block;margin:0 0 8px;font:800 10.5px/1.3 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
+html[lang="ta"] .field span{letter-spacing:.03em;font-size:12.5px}
+.field input,.field textarea{display:block;width:100%;padding:14px 16px;border:1px solid var(--line2);border-radius:16px;background:var(--ink2);color:var(--cream);
+  font:500 16px/1.5 var(--sans);resize:vertical;transition:border-color .3s,box-shadow .3s}
+.field textarea{min-height:124px;font:italic 400 1.2rem/1.45 var(--serif)}
+html[lang="ta"] .field textarea{font:400 16px/1.65 var(--ta-display)}
+.field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--marigold);box-shadow:0 0 0 4px rgba(255,178,28,.14)}
+.send{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;border:0;border-radius:999px;cursor:pointer;background:var(--silk-x);background-size:200% 100%;
+  color:var(--ink);font:800 12px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;animation:silk 6s linear infinite;transition:transform .3s var(--spring)}
+.send:active{transform:scale(.98)}
+.send svg{width:18px;height:18px;transition:transform .35s var(--spring)}
+.send:hover svg{transform:translateX(5px)}
+html[lang="ta"] .send{letter-spacing:.03em;font-size:14px}
+.wall{display:grid;gap:14px;margin-top:34px}
+.wish{margin:0;padding:22px 22px 18px;border-radius:22px;background:var(--ink2);border:1px solid var(--line);text-align:left}
+.wish:nth-of-type(3n+2){background:var(--silk);color:var(--ink);border-color:transparent}
+.wish:nth-of-type(3n){background:var(--cream);color:var(--ink);border-color:transparent}
+.js .wish.reveal{opacity:0;transform:translateY(46px) rotate(-3deg) scale(.96);transition:opacity .7s ease,transform .95s var(--spring)}
+.js .wish.reveal:nth-of-type(even){transform:translateY(46px) rotate(3deg) scale(.96)}
+.js .wish.reveal.in{opacity:1;transform:none}
+.wish blockquote{margin:0;font:italic 400 1.25rem/1.45 var(--serif);overflow-wrap:anywhere;white-space:pre-line}
+html[lang="ta"] .wish blockquote,.wish blockquote:lang(ta){font:400 .98rem/1.7 var(--ta-display)}
+.wish figcaption{margin-top:12px;font:800 10.5px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;opacity:.75;overflow-wrap:anywhere}
+.wish figcaption::before{content:"— "}
+.more{margin-top:20px}
+.ghost{min-height:46px;padding:10px 22px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--cream);cursor:pointer;font:800 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;transition:background .3s,color .3s}
+.ghost:hover{background:var(--cream);color:var(--ink)}
+html[lang="ta"] .ghost{letter-spacing:.03em;font-size:12.5px}
+
+/* ------------------------------ help ------------------------------ */
+#stay .help{margin:20px 0 0;max-width:30ch;font:400 1.35rem/1.45 var(--serif);color:var(--cream)}
+html[lang="ta"] #stay .help{font:500 1rem/1.8 var(--ta-serif)}
+#coordinators{display:grid;gap:12px;margin-top:28px}
+.coord{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 20px;border-radius:20px;background:var(--ink2);border:1px solid var(--line)}
+.coord .who{flex:1;min-width:0}
+.c-name{margin:0;font:400 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+html[lang="ta"] .c-name{font:700 1.05rem/1.5 var(--ta-display);text-transform:none}
+.c-phone{margin:4px 0 0;font:600 14px/1.4 var(--sans);letter-spacing:.04em;color:var(--mute)}
+.call{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;background:var(--silk-x);background-size:200% 100%;color:var(--ink);
+  text-decoration:none;font:800 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;transition:transform .35s var(--spring),background-position .6s}
+.call:hover{transform:scale(1.06);background-position:100% 0}
+.call svg{width:15px;height:15px}
+html[lang="ta"] .call{letter-spacing:.02em;font-size:12.5px}
+
+/* ------------------------------ celebrate with us ------------------------------ */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-top:30px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:120px;padding:18px 6px;border-radius:22px;border:1px solid var(--line);
+  background:var(--ink2);color:var(--cream);cursor:pointer;text-decoration:none;text-align:center;font:800 10px/1.35 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+  transition:transform .4s var(--spring),background .3s,color .3s,border-color .3s}
+.tile svg{width:30px;height:30px;transition:transform .4s var(--spring)}
+.tile:hover{transform:translateY(-5px) rotate(-2deg);background:var(--silk);color:var(--ink);border-color:transparent}
+.tile:hover svg{transform:scale(1.12)}
+html[lang="ta"] .tile{letter-spacing:.02em;font-size:12px}
+/* the hashtag runs past in giant type, filled and outlined in turn */
+.tagband{position:relative;margin-top:6px;padding:26px 0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tb-g{display:flex;align-items:center;gap:.35em;padding-right:.35em;white-space:nowrap;font:400 clamp(3.4rem,17vw,7rem)/1.05 var(--display);color:transparent;-webkit-text-stroke:1.2px var(--cream)}
+.tb-g:nth-child(even){color:var(--cream);-webkit-text-stroke:0}
+.tb-g i{font-style:normal;font-size:.45em;color:var(--marigold);-webkit-text-stroke:0}
+
+/* ------------------------------ footer ------------------------------ */
+.foot{position:relative;padding:84px 22px 110px;text-align:center;overflow:hidden}
+.seal{position:relative;width:184px;height:184px;margin:0 auto;display:grid;place-items:center}
+.seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:spin 24s linear infinite}
+.seal text{font:700 12px var(--sans);fill:var(--mute)}
+.seal-mono{position:relative;margin:0;display:flex;align-items:baseline;gap:.04em;font:400 3.5rem/1 var(--display);text-transform:uppercase}
+.seal-mono span{background:var(--silk-x);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:silk 6s linear infinite}
+.seal-mono i{margin:0 .05em;font:italic 300 .6em/1 var(--serif);color:var(--cream)}
+.seal-mono:not(:has(span:nth-of-type(2):not([style*="none"]))) i{display:none}
+.foot-names{margin:26px 0 0;font:italic 400 clamp(2rem,9vw,2.8rem)/1.15 var(--serif);color:var(--cream)}
+html[lang="ta"] .foot-names{font-style:normal;font-size:1.5rem;line-height:1.5}
+.foot-note{margin:12px 0 0;font:800 10.5px/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+html[lang="ta"] .foot-note{letter-spacing:.03em;font-size:12.5px}
+
+/* ------------------------------ music, toast ------------------------------ */
+/* the music button is four little equaliser bars that dance while the song plays */
+#musicToggle{position:fixed;right:16px;bottom:16px;z-index:60;width:50px;height:50px;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+  border:1px solid var(--line2);background:rgba(14,11,12,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 12px 30px -14px rgba(0,0,0,.9);font-size:0;color:transparent}
+#musicToggle::before{content:"";width:21px;height:18px;opacity:.55;background:
+  linear-gradient(var(--marigold),var(--kumkum)) 0 100%/3px 30% no-repeat,linear-gradient(var(--marigold),var(--kumkum)) 33.33% 100%/3px 55% no-repeat,
+  linear-gradient(var(--marigold),var(--kumkum)) 66.67% 100%/3px 40% no-repeat,linear-gradient(var(--marigold),var(--kumkum)) 100% 100%/3px 70% no-repeat}
+#musicToggle.spinning::before{opacity:1;animation:eq .95s ease-in-out infinite alternate}
+@keyframes eq{
+  0%{background-size:3px 30%,3px 80%,3px 50%,3px 95%}
+  25%{background-size:3px 90%,3px 40%,3px 85%,3px 35%}
+  50%{background-size:3px 55%,3px 100%,3px 30%,3px 70%}
+  75%{background-size:3px 100%,3px 60%,3px 75%,3px 25%}
+  100%{background-size:3px 40%,3px 30%,3px 100%,3px 60%}}
+#toast{position:fixed;left:50%;bottom:86px;z-index:110;transform:translate(-50%,12px);max-width:calc(100vw - 32px);padding:12px 20px;border-radius:999px;
+  background:var(--cream);color:var(--ink);font:700 14px/1.4 var(--sans);text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-height:700px){
+  .hz-stage{padding:36px 0 26px}
+  #eventsGrid{padding-top:20px;padding-bottom:18px}
+}
+@media (min-width:760px){
+  .sec{padding:120px 24px}
+  .spark-pad{height:300px}
+}
+@media (prefers-reduced-motion:reduce){
+  .grain,.dr,.ring,.seal svg,.silk-fill,.silk-text,.mono-i span,.seal-mono span,.send,.kn-heart svg,.eyebrow::before,.play::before,.play::after,.ov-tap::before,.h-cue i,
+  .cd:last-child::after,#musicToggle.spinning::before{animation:none !important}
+  .js .reveal:not(.kh),.js .wish.reveal{opacity:1;transform:none;transition:none}
+  .js .kh .ch,.kn-n .ch{transform:none !important;transition:none !important;animation:none !important}
+  .kh{transition:none}
+  .tagline .wd{opacity:1}
+  .dg b{transition:none}
+  #curtain-overlay.open .wipe{transition:none;clip-path:circle(0 at 50% 50%)}
+  .h-date .ln > *{transform:none;opacity:0;transition:opacity .8s ease}
+  .s2 .h-date .ln > *{opacity:1}
+  .h-seal{transform:none;transition:opacity .6s}
+  .h-seal b{transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- icons, drawn here -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-go" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6.8 3.5h2.6l1.4 4.2-1.9 1.3a11.5 11.5 0 0 0 6.1 6.1l1.3-1.9 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.8 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 30 30"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.5" y="6.5" width="21" height="19" rx="3"/><path d="M4.5 12h21M10 3.5v5M20 3.5v5"/><path d="M15 21.2c-2.6-1.9-4-3.2-4-4.7 0-1.1.9-1.9 1.9-1.9.9 0 1.6.5 2.1 1.2.5-.7 1.2-1.2 2.1-1.2 1 0 1.9.8 1.9 1.9 0 1.5-1.4 2.8-4 4.7z" stroke-linejoin="round"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 30 30"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M15 27s-8-7.6-8-13.5a8 8 0 0 1 16 0C23 19.4 15 27 15 27z"/><circle cx="15" cy="13.5" r="3"/></g></symbol>
+  <symbol id="i-share" viewBox="0 0 30 30"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="7.5" r="3.5"/><circle cx="8" cy="15" r="3.5"/><circle cx="22" cy="22.5" r="3.5"/><path d="M11.1 13.3l7.8-4.1M11.1 16.7l7.8 4.1"/></g></symbol>
+</svg>
+
+<span class="grain" aria-hidden="true"></span>
+<span id="prog" aria-hidden="true"></span>
+
+<!-- ============ OPENING: tap the ring of words ============ -->
+<!-- On a link that isn't open the runtime hides the button and puts its message in data-bind="verse". -->
+<div id="curtain-overlay" data-hide-after="1450">
+  <div class="drift" aria-hidden="true">
+    <p class="dr">Forever ✦ Together ✦ Always ✦ Forever ✦ Together ✦ Always ✦ </p>
+    <p class="dr">Two hearts ✦ One love ✦ Two hearts ✦ One love ✦ </p>
+    <p class="dr">Together ✦ Always ✦ Forever ✦ Together ✦ Always ✦ Forever ✦ </p>
+    <p class="dr">One love ✦ Two hearts ✦ One love ✦ Two hearts ✦ </p>
+    <p class="dr">Always ✦ Forever ✦ Together ✦ Always ✦ Forever ✦ Together ✦ </p>
+  </div>
+  <nav class="lang ov-lang" aria-label="Language">
+    <button type="button" class="lang-btn active" data-lang="en">EN</button>
+    <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+  </nav>
+  <p class="ov-k" data-ta="அன்புடன் அழைக்கிறோம்">You are invited</p>
+  <button type="button" class="play" id="openCurtainBtn" data-open-invite aria-label="Open the invitation">
+    <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="ringPath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+      <text><textPath href="#ringPath" textLength="500" lengthAdjust="spacing" data-ta="இரு மனங்கள் ✦ ஒரு வாழ்க்கை ✦ இரு மனங்கள் ✦ ஒரு வாழ்க்கை ✦ ">TWO HEARTS ✦ ONE PROMISE ✦ TWO HEARTS ✦ ONE PROMISE ✦ </textPath></text>
+    </svg>
+    <span class="mono-i" aria-hidden="true"><span data-bind="initial1">A</span><i>&amp;</i><span data-bind="initial2">M</span></span>
+  </button>
+  <p class="ov-names" data-bind="names"><span class="name-part">Arjun</span> <span class="hero-amp">&amp;</span> <span class="name-part">Meera</span></p>
+  <p class="ov-tap"><span data-ta="தொடங்க தொடுங்கள்">Tap to begin</span></p>
+  <p class="closed-note" data-bind="verse"></p>
+  <span class="wipe" aria-hidden="true"></span>
+</div>
+
+<main>
+<!-- Hero: the names with the photo inside the letters (data-bind="cover"; the flowing silk shows until one is
+     uploaded). Scroll dives into the heart, then the date rises over the photo. -->
+<header id="hero" class="hero">
+  <div class="h-stage" id="heroStage">
+    <div class="kn-media" aria-hidden="true">
+      <span class="silk-fill"></span>
+      <img class="kn-photo" data-bind="cover" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    </div>
+    <div class="kn-layer" aria-hidden="true">
+      <div class="kn-names" id="knNames">
+        <span class="kn-n" data-bind="name1">Arjun</span>
+        <span class="kn-heart" id="knHeart"><svg viewBox="0 0 48 44"><path d="M24 40C12.5 31.4 4.5 24 4.5 15 4.5 9 9.2 4.5 15 4.5c3.8 0 7.1 2 9 5.1 1.9-3.1 5.2-5.1 9-5.1 5.8 0 10.5 4.5 10.5 10.5 0 9-8 16.4-19.5 25z"/></svg></span>
+        <span class="kn-n" data-bind="name2">Meera</span>
+      </div>
+    </div>
+    <span class="h-shade" aria-hidden="true"></span>
+    <h1 class="sr" data-bind="names"><span class="name-part">Arjun</span> <span class="hero-amp">&amp;</span> <span class="name-part">Meera</span></h1>
+    <div class="h-top">
+      <p class="h-k" data-ta="திருமண அழைப்பு">The wedding of</p>
+      <nav class="lang" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+      </nav>
+    </div>
+    <div class="h-foot">
+      <p class="h-title" data-bind="title"></p>
+      <p class="h-dl" data-bind="dateLine">💍 12th February 2027 • Chennai</p>
+      <span class="h-cue" aria-hidden="true"><span data-ta="கீழே">Scroll</span><i></i></span>
+    </div>
+    <div class="h-seal" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><defs><path id="sealPathA" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+        <text><textPath href="#sealPathA" textLength="500" lengthAdjust="spacing" data-ta="திருமண நாள் ✦ திருமண நாள் ✦ ">SAVE THE DATE ✦ SAVE THE DATE ✦ </textPath></text></svg>
+      <b>♥</b>
+    </div>
+    <div class="h-date">
+      <span class="ln"><span class="eyebrow" data-ta="தேதியைக் குறித்துக்கொள்ளுங்கள்">Save the date</span></span>
+      <span class="ln"><span class="hd-day silk-text" data-bind="day">12</span></span>
+      <span class="ln"><span class="hd-my"><span data-bind="month">February</span> <span data-bind="year">2027</span></span></span>
+      <span class="ln"><span class="hd-wk"><span data-bind="weekday">Friday</span><span class="sep"> · </span><span data-bind="time">6:00 AM</span></span></span>
+      <span class="ln"><span class="hd-names" data-bind="names"><span class="name-part">Arjun</span> <span class="hero-amp">&amp;</span> <span class="name-part">Meera</span></span></span>
+    </div>
+  </div>
+</header>
+
+<section id="message" class="sec">
+  <p class="eyebrow reveal" data-ta="எங்கள் இதயத்திலிருந்து">From our hearts</p>
+  <p class="tagline" id="tagline" data-bind="tagline">Two hearts, two families, one beautiful journey.</p>
+  <p class="verse reveal" lang="ta" data-bind="verse"></p>
+</section>
+
+<div class="ribbons" aria-hidden="true">
+  <div class="rb rb1" data-marquee="1" data-speed="42"><div class="mq">
+    <span class="rb-g"><span data-ta="எங்கள் திருமணம்">We're getting married</span><i>✦</i><span class="rb-date"><span data-bind="day">12</span>.<span data-bind="monthNum">02</span>.<span data-bind="year">2027</span></span><i class="rb-ds">✦</i></span>
+    <span class="rb-g"><span data-ta="எங்கள் திருமணம்">We're getting married</span><i>✦</i><span class="rb-date"><span data-bind="day">12</span>.<span data-bind="monthNum">02</span>.<span data-bind="year">2027</span></span><i class="rb-ds">✦</i></span>
+    <span class="rb-g"><span data-ta="எங்கள் திருமணம்">We're getting married</span><i>✦</i><span class="rb-date"><span data-bind="day">12</span>.<span data-bind="monthNum">02</span>.<span data-bind="year">2027</span></span><i class="rb-ds">✦</i></span>
+    <span class="rb-g"><span data-ta="எங்கள் திருமணம்">We're getting married</span><i>✦</i><span class="rb-date"><span data-bind="day">12</span>.<span data-bind="monthNum">02</span>.<span data-bind="year">2027</span></span><i class="rb-ds">✦</i></span>
+    <span class="rb-g"><span data-ta="எங்கள் திருமணம்">We're getting married</span><i>✦</i><span class="rb-date"><span data-bind="day">12</span>.<span data-bind="monthNum">02</span>.<span data-bind="year">2027</span></span><i class="rb-ds">✦</i></span>
+    <span class="rb-g"><span data-ta="எங்கள் திருமணம்">We're getting married</span><i>✦</i><span class="rb-date"><span data-bind="day">12</span>.<span data-bind="monthNum">02</span>.<span data-bind="year">2027</span></span><i class="rb-ds">✦</i></span>
+  </div></div>
+  <div class="rb rb2" data-marquee="-1" data-speed="34"><div class="mq">
+    <span class="rb-g"><span data-bind="name1">Arjun</span><i>&amp;</i><span data-bind="name2">Meera</span><i>✦</i><span data-ta="இரு மனம் ஒரு மனமாய்">two hearts, one soul</span><i>✦</i></span>
+    <span class="rb-g"><span data-bind="name1">Arjun</span><i>&amp;</i><span data-bind="name2">Meera</span><i>✦</i><span data-ta="இரு மனம் ஒரு மனமாய்">two hearts, one soul</span><i>✦</i></span>
+    <span class="rb-g"><span data-bind="name1">Arjun</span><i>&amp;</i><span data-bind="name2">Meera</span><i>✦</i><span data-ta="இரு மனம் ஒரு மனமாய்">two hearts, one soul</span><i>✦</i></span>
+    <span class="rb-g"><span data-bind="name1">Arjun</span><i>&amp;</i><span data-bind="name2">Meera</span><i>✦</i><span data-ta="இரு மனம் ஒரு மனமாய்">two hearts, one soul</span><i>✦</i></span>
+    <span class="rb-g"><span data-bind="name1">Arjun</span><i>&amp;</i><span data-bind="name2">Meera</span><i>✦</i><span data-ta="இரு மனம் ஒரு மனமாய்">two hearts, one soul</span><i>✦</i></span>
+    <span class="rb-g"><span data-bind="name1">Arjun</span><i>&amp;</i><span data-bind="name2">Meera</span><i>✦</i><span data-ta="இரு மனம் ஒரு மனமாய்">two hearts, one soul</span><i>✦</i></span>
+  </div></div>
+</div>
+
+<section id="countdown" class="sec">
+  <p class="eyebrow" data-ta="முகூர்த்தம் வரை">Until the muhurtham</p>
+  <h2 class="kh reveal" data-ta="நாட்களை எண்ணுகிறோம்">Counting down</h2>
+  <div class="cd-grid">
+    <div class="cd"><span class="reel" data-for="cdDays" aria-hidden="true"></span><b id="cdDays" class="sr">000</b><small data-ta="நாட்கள்">Days</small></div>
+    <div class="cd"><span class="reel" data-for="cdHours" aria-hidden="true"></span><b id="cdHours" class="sr">00</b><small data-ta="மணி">Hours</small></div>
+    <div class="cd"><span class="reel" data-for="cdMins" aria-hidden="true"></span><b id="cdMins" class="sr">00</b><small data-ta="நிமிடம்">Mins</small></div>
+    <div class="cd"><span class="reel" data-for="cdSecs" aria-hidden="true"></span><b id="cdSecs" class="sr">00</b><small data-ta="வினாடி">Secs</small></div>
+  </div>
+  <p class="cd-when reveal"><span data-bind="dateLong">Friday, 12 February 2027</span><span class="sep" aria-hidden="true">✦</span><span data-bind="time">6:00 AM</span></p>
+</section>
+
+<section id="events" class="hz">
+  <div class="hz-stage" id="evStage">
+    <div class="hz-head">
+      <div class="hz-row"><p class="eyebrow" data-ta="மகிழ்ச்சியின் நாட்கள்">Days of joy</p><p class="hz-count" aria-hidden="true"><b id="evNow">01</b> / <span id="evAll">01</span></p></div>
+      <h2 class="kh reveal" data-ta="கொண்டாட்டங்கள்">The celebrations</h2>
+    </div>
+    <div id="eventsGrid">
+      <template>
+      <article class="ev">
+        <div class="ev-top"><span class="ev-no" data-field="number" aria-hidden="true">01</span><span class="ev-ic" data-field="icon">🪔</span></div>
+        <h3 class="ev-name" data-field="name">Wedding</h3>
+        <p class="ev-when"><span data-field="weekday">Friday</span><span class="ds"> · </span><span data-field="day">12</span> <span data-field="mon">FEB</span> <span data-field="year">2027</span><span class="raw" data-field="date">12th February 2027</span></p>
+        <span class="ev-rule" aria-hidden="true"></span>
+        <p class="ev-time" data-field="time">6:00 AM</p>
+        <p class="ev-place" data-field="place">Sri Lakshmi Mahal</p>
+        <p class="ev-venue" data-field="venue">Anna Nagar, Chennai</p>
+        <p class="ev-desc" data-field="desc">The sacred wedding ceremony.</p>
+        <span class="ev-sp"></span>
+        <a class="ev-map" data-href="map" href="https://www.google.com/maps" target="_blank" rel="noopener"><span data-ta="வழி காட்டு">Get directions</span><svg aria-hidden="true"><use href="#i-go"/></svg></a>
+      </article>
+      </template>
+    </div>
+    <div class="hz-bar" aria-hidden="true"><i id="evBar"></i></div>
+  </div>
+</section>
+
+<section id="wishes" class="sec">
+  <p class="eyebrow" data-ta="ஆசீர்வாதங்கள்">Blessings</p>
+  <h2 class="kh reveal" data-ta="அன்பை அனுப்புங்கள்">Send your love</h2>
+  <p class="lede reveal" data-ta="மணமக்களுக்காக ஒரு மத்தாப்பு ஏற்றுங்கள்: புள்ளிகளின் மேல் விரலால் வரையுங்கள்.">Light a sparkler for the couple: draw on the dots with your finger.</p>
+  <div class="spark-pad reveal" id="sparkPad">
+    <canvas id="sparkCv" aria-hidden="true"></canvas>
+    <p class="sp-hint" aria-hidden="true"><span data-ta="இங்கே வரையுங்கள்">Draw here</span></p>
+  </div>
+  <p id="wishesEmpty" class="wishes-empty" hidden data-ta="மணமக்களை முதலில் நீங்களே வாழ்த்துங்கள்">Be the first to bless the couple</p>
+  <form id="wishForm" class="wish-form reveal">
+    <label class="field"><span data-ta="உங்கள் வாழ்த்து">Your blessing</span><textarea id="wishMessage" maxlength="500" rows="4" placeholder="Write a few words for the couple…" data-ta-ph="மணமக்களுக்கு சில வார்த்தைகள்…" required></textarea></label>
+    <label class="field"><span data-ta="உங்கள் பெயர்">Your name</span><input id="wishName" maxlength="60" placeholder="e.g. Lakshmi Aunty" data-ta-ph="எ.கா. லட்சுமி அத்தை" required></label>
+    <button class="send" type="submit"><span data-ta="வாழ்த்தை அனுப்பு">Send blessing</span><svg aria-hidden="true"><use href="#i-go"/></svg></button>
+  </form>
+  <div id="wishesWall" class="wall">
+    <template>
+    <figure class="wish reveal"><blockquote data-field="message">Wishing you a lifetime of love and laughter.</blockquote><figcaption data-field="name">Lakshmi Aunty</figcaption></figure>
+    </template>
+  </div>
+  <div class="more"><button id="wishesMore" class="ghost" type="button" data-ta="மேலும் வாழ்த்துகள்">More blessings</button></div>
+</section>
+
+<section id="stay" class="sec">
+  <p class="eyebrow" data-ta="உதவி தேவையா?">Need help?</p>
+  <h2 class="kh reveal" data-ta="நாங்கள் இருக்கிறோம்">We've got you</h2>
+  <p class="help reveal" id="stayText" data-bind="help">Call our family coordinators and we'll guide you.</p>
+  <div id="coordinators">
+    <template>
+    <div class="coord reveal">
+      <div class="who"><p class="c-name" data-field="name">Family Coordinator</p><p class="c-phone" data-field="phone">+91 90000 00000</p></div>
+      <a class="call" data-href="tel" href="tel:+919000000000"><svg aria-hidden="true"><use href="#i-phone"/></svg><span data-ta="அழைக்க">Call</span></a>
+    </div>
+    </template>
+  </div>
+</section>
+
+<section id="celebrate" class="sec">
+  <p class="eyebrow" data-ta="எங்களுடன் கொண்டாடுங்கள்">Celebrate with us</p>
+  <h2 class="kh reveal" data-ta="அங்கே சந்திப்போம்">See you there</h2>
+  <div class="tiles reveal">
+    <a class="tile" id="calTile" href="https://calendar.google.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg><span data-ta="நாட்காட்டியில் சேர்">Add to calendar</span></a>
+    <a class="tile" id="mapTile" href="https://www.google.com/maps" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-ta="வழி காட்டு">Directions</span></a>
+    <button class="tile" id="shareBtn" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-ta="அழைப்பைப் பகிர்">Share invite</span></button>
+  </div>
+  <p class="sr" data-bind="hashtag">#ArjunWedsMeera</p>
+</section>
+
+<div class="tagband" id="tagBand" data-marquee="1" data-speed="55" aria-hidden="true"><div class="mq">
+  <span class="tb-g"><span data-bind="hashtag">#ArjunWedsMeera</span><i>✦</i></span>
+  <span class="tb-g"><span data-bind="hashtag">#ArjunWedsMeera</span><i>✦</i></span>
+  <span class="tb-g"><span data-bind="hashtag">#ArjunWedsMeera</span><i>✦</i></span>
+  <span class="tb-g"><span data-bind="hashtag">#ArjunWedsMeera</span><i>✦</i></span>
+  <span class="tb-g"><span data-bind="hashtag">#ArjunWedsMeera</span><i>✦</i></span>
+  <span class="tb-g"><span data-bind="hashtag">#ArjunWedsMeera</span><i>✦</i></span>
+</div></div>
+</main>
+
+<footer class="foot">
+  <div class="seal" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><defs><path id="sealPathB" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
+      <text><textPath href="#sealPathB" textLength="512" lengthAdjust="spacing" data-ta="இரு குடும்பங்களின் அன்புடன் ✦ இரு குடும்பங்களின் அன்புடன் ✦ ">WITH LOVE FROM BOTH FAMILIES ✦ WITH LOVE FROM BOTH FAMILIES ✦ </textPath></text></svg>
+    <p class="seal-mono"><span data-bind="initial1">A</span><i>&amp;</i><span data-bind="initial2">M</span></p>
+  </div>
+  <p class="foot-names" data-bind="names"><span class="name-part">Arjun</span> <span class="hero-amp">&amp;</span> <span class="name-part">Meera</span></p>
+  <p class="foot-note" data-ta="இரு குடும்பங்கள் · ஒரு கொண்டாட்டம்">Two families · one celebration</p>
+</footer>
+
+<button id="musicToggle" type="button" aria-label="Play or pause music"></button>
+<audio id="bgMusic" loop preload="auto"></audio>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* The opening, the dive into the names, the message that lights up, the ribbons, the rolling countdown, the sideways
+   celebrations, the sparkler pad, the calendar / directions / share tiles, 3D emoji event icons and bilingual labels.
+   js/invite.js fills the hooks and fires invite:render after every render. */
+(function(){
+  var html=document.documentElement;
+  var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var CDN="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/";
+  var TA=/[஀-௿]/;
+  var clamp=function(x){ return x<0?0:x>1?1:x; };
+  var rnd=function(a,b){ return a+Math.random()*(b-a); };
+  var pad2=function(n){ return (n<10?"0":"")+n; };
+  var $=function(id){ return document.getElementById(id); };
+  var shown=function(n){ return !!n&&n.style.display!=="none"&&!!n.textContent.trim(); };
+  var lang="en", cfg=null;
+  var tx=function(f){ return f?(typeof f==="string"?f:(lang==="ta"&&f.ta)||f.en||""):""; };
+
+  /* ---------------- opening ---------------- */
+  // The runtime opens the invitation (and starts the song) on this tap; here the silk wipe starts from the button,
+  // and scrolling unlocks once it has covered the screen.
+  var overlay=$("curtain-overlay"), play=$("openCurtainBtn");
+  if(overlay&&!html.classList.contains("intro-open")) overlay.remove();
+  else if(overlay&&play){
+    var went=false;
+    play.addEventListener("click",function(){
+      if(went) return;
+      went=true;
+      var r=play.getBoundingClientRect();
+      overlay.style.setProperty("--wx",Math.round(r.left+r.width/2)+"px");
+      overlay.style.setProperty("--wy",Math.round(r.top+r.height/2)+"px");
+      setTimeout(function(){ html.classList.remove("intro-open"); relayout(); },reduce?0:1000);
+    });
+  }
+
+  /* ---------------- event icons ---------------- */
+  // An event's emoji icon is shown as a 3D emoji (Fluent Emoji 3D). The file name is the code points joined by "-",
+  // keeping the variation selector (fe0f) where the emoji has one; we try with and without it, then keep the text.
+  var good={}, bad={};
+  function codes(s){ var out=[]; for(var i=0;i<s.length;){ var c=s.codePointAt(i); out.push(c.toString(16)); i+=c>65535?2:1; } return out; }
+  function to3d(box){
+    if(box.querySelector("img")) return;
+    var t=box.textContent.trim();
+    if(!t||bad[t]||t.length>16||/[\w஀-௿]/.test(t)) return;
+    var full=codes(t), tries=[full.join("-")], bare=full.filter(function(c){ return c!=="fe0f"; }).join("-");
+    if(bare!==tries[0]) tries.push(bare); else if(full.length===1) tries.push(full[0]+"-fe0f");
+    if(good[t]) tries=[good[t]];
+    var img=new Image(), i=0;
+    img.alt=""; img.className="e3d"; img.decoding="async"; img.draggable=false;
+    img.addEventListener("load",function(){ good[t]=tries[i]; });
+    img.addEventListener("error",function(){
+      i++;
+      if(i<tries.length) img.src=CDN+tries[i]+".webp";
+      else { bad[t]=true; if(img.parentNode===box) box.textContent=t; }
+    });
+    img.src=CDN+tries[0]+".webp";
+    box.textContent="";
+    box.appendChild(img);
+  }
+
+  /* ---------------- splitting text for motion ---------------- */
+  var seg=null;
+  try{ if(window.Intl&&Intl.Segmenter) seg=new Intl.Segmenter(undefined,{granularity:"grapheme"}); }catch(e){}
+  function letters(w){ return seg?Array.from(seg.segment(w),function(s){ return s.segment; }):Array.from(w); }
+  // Each word goes in a mask (.w) and each letter in a .ch that moves on its own turn (--i). Tamil moves word by word,
+  // since its letters join with their vowel signs.
+  function split(n){
+    var text=n.textContent, i=0, ta=TA.test(text);
+    n.textContent="";
+    text.split(/(\s+)/).forEach(function(w){
+      if(!w) return;
+      if(/^\s+$/.test(w)){ n.appendChild(document.createTextNode(" ")); return; }
+      var box=document.createElement("span");
+      box.className="w";
+      (ta?[w]:letters(w)).forEach(function(c){
+        var s=document.createElement("span");
+        s.className="ch"; s.style.setProperty("--i",i++); s.textContent=c;
+        box.appendChild(s);
+      });
+      n.appendChild(box);
+    });
+    return text;
+  }
+  // The names drop in letter by letter, once: a render with the same names doesn't replay it.
+  function dropNames(){
+    document.querySelectorAll(".kn-n").forEach(function(n){
+      var text=n.textContent;
+      n.classList.toggle("settled",n.dataset.was===text);
+      n.dataset.was=text;
+      n.classList.toggle("ta",TA.test(text));
+      if(text.trim()) split(n);
+    });
+  }
+  // The message is split into words, which light up as you read (see frame()).
+  var tagline=$("tagline"), words=[], litN=-1;
+  function splitWords(){
+    words=[]; litN=-1;
+    if(!tagline||!shown(tagline)) return;
+    var text=tagline.textContent;
+    tagline.textContent="";
+    text.split(/(\s+)/).forEach(function(w){
+      if(!w) return;
+      if(/^\s+$/.test(w)){ tagline.appendChild(document.createTextNode(" ")); return; }
+      var s=document.createElement("span");
+      s.className="wd"+(reduce?" lit":""); s.textContent=w;
+      tagline.appendChild(s); words.push(s);
+    });
+  }
+
+  /* ---------------- hero: the names and the dive ---------------- */
+  var hero=$("hero"), stage=$("heroStage"), knNames=$("knNames"), knHeart=$("knHeart"), zMax=30;
+  // Each name fills the width on its own line (shorter names come out taller), within the room the screen leaves.
+  function fitNames(){
+    if(!stage) return;
+    var W=stage.clientWidth-28, H=stage.clientHeight;
+    var list=[].filter.call(stage.querySelectorAll(".kn-n"),function(n){ return n.style.display!=="none"; });
+    var room=Math.max(110,(H-250)/Math.max(1,list.length));
+    list.forEach(function(n){
+      n.style.fontSize="100px";
+      var w=n.offsetWidth, lh=n.classList.contains("ta")?1.2:.86;
+      n.style.fontSize=Math.max(28,Math.floor(Math.min(w?100*W/w:100,room/lh,260)))+"px";
+    });
+    origin();
+  }
+  // The names scale around the middle of the heart, up to the size where the heart covers the whole screen.
+  function origin(){
+    if(!stage||!knNames||!knHeart) return;
+    var ox=knHeart.offsetLeft+knHeart.offsetWidth/2, oy=knHeart.offsetTop+knHeart.offsetHeight*.46;
+    knNames.style.setProperty("--ox",ox+"px");
+    knNames.style.setProperty("--oy",oy+"px");
+    var cx=knNames.offsetLeft+ox, cy=knNames.offsetTop+oy, W=stage.clientWidth, H=stage.clientHeight;
+    var far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy));
+    zMax=Math.max(4,far/Math.max(8,knHeart.offsetWidth*.2));
+    lastP=-1;
+  }
+
+  /* ---------------- celebrations: sideways ---------------- */
+  var evSec=$("events"), evStage=$("evStage"), grid=$("eventsGrid"), evNow=$("evNow"), evAll=$("evAll"), cards=[], hz={ on:false, dist:0, top:0 };
+  // The section is made as tall as the row is wide, so scrolling down through it slides the row across. One under
+  // another when motion is reduced; centred when every card fits.
+  function layoutEvents(){
+    if(!evSec||!grid||!evStage) return;
+    cards=[].slice.call(grid.querySelectorAll(".ev"));
+    hz.on=false;
+    evSec.style.height=""; evStage.style.top="";
+    grid.style.setProperty("--hx","0px");
+    cards.forEach(function(c){ c.style.removeProperty("--r"); c.style.removeProperty("--y"); c.style.removeProperty("--s"); });
+    if(evAll) evAll.textContent=pad2(cards.length);
+    if(evNow) evNow.textContent="01";
+    var flat=reduce||!cards.length;
+    evSec.classList.toggle("flat",flat);
+    if(flat||evSec.offsetParent===null) return;
+    var vw=document.documentElement.clientWidth, vh=window.innerHeight;
+    hz.dist=Math.max(0,grid.offsetWidth-vw);
+    evSec.classList.toggle("fits",hz.dist<2);
+    if(hz.dist<2) return;
+    var sh=evStage.offsetHeight;
+    hz.top=Math.min(0,vh-sh);
+    evStage.style.top=hz.top+"px";
+    evSec.style.height=Math.round(sh+hz.dist)+"px";
+    hz.on=true;
+  }
+  // Each card swings on an arc as it passes the middle of the screen; the counter shows the card nearest the middle.
+  function swing(){
+    var vw=document.documentElement.clientWidth, gx=grid.getBoundingClientRect().left, best=1e9, idx=0;
+    cards.forEach(function(c,i){
+      var d=(gx+c.offsetLeft+c.offsetWidth/2-vw/2)/vw;
+      if(Math.abs(d)<best){ best=Math.abs(d); idx=i; }
+      d=Math.max(-1.2,Math.min(1.2,d));
+      c.style.setProperty("--r",(d*8).toFixed(2)+"deg");
+      c.style.setProperty("--y",(d*d*46).toFixed(1)+"px");
+      c.style.setProperty("--s",(1-Math.min(.1,Math.abs(d)*.12)).toFixed(3));
+    });
+    if(evNow) evNow.textContent=pad2(idx+1);
+  }
+
+  /* ---------------- scrolling ---------------- */
+  var prog=$("prog"), khs=[].slice.call(document.querySelectorAll(".kh"));
+  var ticking=false, lastP=-1, lastY=window.pageYOffset, vel=0, skNow=0;
+  function frame(){
+    ticking=false;
+    var vh=window.innerHeight, y=window.pageYOffset;
+    // scroll speed (px a frame, smoothed): the ribbons speed up with it and the big headings lean
+    vel+=(y-lastY-vel)*.25; lastY=y;
+    if(Math.abs(vel)<.05) vel=0;
+    var max=document.documentElement.scrollHeight-vh;
+    if(prog) prog.style.transform="scaleX("+(max>0?clamp(y/max):0).toFixed(4)+")";
+    if(stage&&hero){
+      var r=hero.getBoundingClientRect(), span=hero.offsetHeight-stage.offsetHeight, p=span>0?clamp(-r.top/span):0;
+      if(Math.abs(p-lastP)>.0002){
+        lastP=p;
+        stage.style.setProperty("--p",p.toFixed(4));
+        var q=reduce?0:clamp((p-.08)/.5);
+        q=q*q*(3-2*q);
+        if(knNames) knNames.style.setProperty("--z",Math.pow(zMax,q).toFixed(4));
+        stage.classList.toggle("zooming",p>.03);
+        stage.classList.toggle("away",p>.16);
+        stage.classList.toggle("s2",p>(reduce?.4:.6));
+      }
+    }
+    var sk=reduce?0:Math.max(-1,Math.min(1,vel/45))*-4;
+    if(Math.abs(sk-skNow)>.08||(sk===0&&skNow!==0)){
+      skNow=sk;
+      khs.forEach(function(n){ n.style.setProperty("--sk",sk.toFixed(2)+"deg"); });
+    }
+    if(words.length&&!reduce){
+      var tr=tagline.getBoundingClientRect();
+      if(tr.bottom>-40&&tr.top<vh+40){
+        var k=Math.ceil(clamp((vh*.86-tr.top)/(tr.height+vh*.38))*words.length);
+        if(k!==litN){ litN=k; words.forEach(function(w,i){ w.classList.toggle("lit",i<k); }); }
+      }
+    }
+    if(hz.on){
+      var er=evSec.getBoundingClientRect();
+      if(er.bottom>-60&&er.top<vh+60){
+        var ep=clamp((hz.top-er.top)/hz.dist);
+        grid.style.setProperty("--hx",(-hz.dist*ep).toFixed(1)+"px");
+        evStage.style.setProperty("--hp",ep.toFixed(4));
+        swing();
+      }
+    }
+    if(vel!==0) tick();
+  }
+  function tick(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }
+  window.addEventListener("scroll",tick,{passive:true});
+
+  /* ---------------- ribbons and the hashtag ---------------- */
+  // Each band's track holds copies of one group; it slides by one pair of groups and starts again, so it never ends.
+  var mqs=[].map.call(document.querySelectorAll("[data-marquee]"),function(box){
+    return { box:box, track:box.querySelector(".mq"), dir:+box.dataset.marquee||1, speed:+box.dataset.speed||40, x:0, period:0, vis:false };
+  });
+  // Enough copies to cover the band and one more pair, whatever the length of the names or hashtag.
+  function fillMq(){
+    mqs.forEach(function(m){
+      var k=m.track.children, guard=0;
+      m.period=k.length>2?k[2].offsetLeft-k[0].offsetLeft:0;
+      while(m.period>0&&m.track.scrollWidth<m.box.clientWidth+m.period+10&&guard++<30){
+        m.track.appendChild(k[0].cloneNode(true));
+        m.track.appendChild(k[1].cloneNode(true));
+      }
+      if(m.period) m.x%=m.period;
+    });
+  }
+  var running=false, lastT=0;
+  function run(){ if(running||reduce) return; running=true; lastT=performance.now(); requestAnimationFrame(step); }
+  function step(t){
+    var dt=Math.min(.05,Math.max(0,(t-lastT)/1000)), any=false;
+    lastT=t;
+    var boost=1+Math.min(7,Math.abs(vel)*.4), back=vel<-.5?-1:1;
+    mqs.forEach(function(m){
+      if(!m.vis||!m.period) return;
+      any=true;
+      m.x=(m.x+m.dir*back*m.speed*boost*dt)%m.period;
+      if(m.x<0) m.x+=m.period;
+      m.track.style.transform="translate3d("+(-m.x).toFixed(1)+"px,0,0)";
+    });
+    if(any) requestAnimationFrame(step); else running=false;
+  }
+  if("IntersectionObserver" in window){
+    var mio=new IntersectionObserver(function(es){
+      es.forEach(function(e){ mqs.forEach(function(m){ if(m.box===e.target) m.vis=e.isIntersecting; }); });
+      run();
+    });
+    mqs.forEach(function(m){ mio.observe(m.box); });
+  }else mqs.forEach(function(m){ m.vis=true; });
+
+  /* ---------------- countdown ---------------- */
+  // The runtime writes the numbers into the hidden #cdDays…#cdSecs; each digit here is a column of 0-9 that rolls to
+  // it. The columns stay at 0 until the countdown first comes into view, then roll in one after another.
+  var reels=[], cdLive=reduce;
+  ["cdDays","cdHours","cdMins","cdSecs"].forEach(function(id){
+    var raw=$(id), box=document.querySelector('.reel[data-for="'+id+'"]');
+    if(raw&&box) reels.push({ raw:raw, box:box });
+  });
+  function roll(r,turn){
+    var v=r.raw.textContent.trim();
+    if(!/^\d+$/.test(v)) return;
+    if(r.box.children.length!==v.length){
+      r.box.textContent="";
+      for(var i=0;i<v.length;i++){
+        var dg=document.createElement("span"), b=document.createElement("b");
+        dg.className="dg";
+        for(var k=0;k<10;k++){ var it=document.createElement("i"); it.textContent=k; b.appendChild(it); }
+        dg.appendChild(b); r.box.appendChild(dg);
+      }
+    }
+    for(var j=0;j<v.length;j++){
+      var col=r.box.children[j].firstChild;
+      col.style.transitionDelay=turn===undefined?"":(turn*.12+j*.08)+"s";
+      col.style.setProperty("--d",cdLive?v.charAt(j):0);
+    }
+  }
+  reels.forEach(function(r){
+    roll(r);
+    if(window.MutationObserver) new MutationObserver(function(){ roll(r); }).observe(r.raw,{ childList:true, characterData:true, subtree:true });
+  });
+  if(!cdLive&&"IntersectionObserver" in window&&$("countdown")){
+    var cio=new IntersectionObserver(function(es){
+      if(!es.some(function(e){ return e.isIntersecting; })) return;
+      cio.disconnect();
+      cdLive=true;
+      reels.forEach(function(r,i){ roll(r,i); });
+      setTimeout(function(){ reels.forEach(function(r){ roll(r); }); },1600);
+    },{ threshold:.35 });
+    cio.observe($("countdown"));
+  }else cdLive=true;
+
+  /* ---------------- sparkler ---------------- */
+  // Drawing on the pad trails a sparkler: a line of light that fades and sparks that fly off and fall. Until a guest
+  // draws, a sparkler traces a heart by itself (not with reduced motion). It runs only while the pad is on screen.
+  var sPad=$("sparkPad"), cv=$("sparkCv"), sx=null, sW=0, sH=0, parts=[], head=null, last=null, drawing=false, demo=!reduce, demoT=0, sVis=false, sRun=false, sLast=0;
+  var SPARK=["255,248,225","255,224,140","255,178,28","255,122,28","255,96,150"];
+  function sizeSpark(){
+    if(!cv||!sPad) return;
+    var w=sPad.clientWidth, h=sPad.clientHeight;
+    if(!w||!h) return;
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); sW=w; sH=h;
+    sx=cv.getContext("2d");
+    sx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function emit(x,y,n){
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2, s=rnd(.8,4.6);
+      parts.push({ x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-.4, l:0, L:rnd(12,30), c:SPARK[Math.random()*SPARK.length|0], w:rnd(.6,1.5) });
+    }
+    if(parts.length>700) parts.splice(0,parts.length-700);
+  }
+  function heartAt(t){
+    var s=Math.sin(t), x=16*s*s*s, y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t), k=Math.min(sW/34,sH/31)*.78;
+    return { x:sW/2+x*k, y:sH/2-(y+2.5)*k };
+  }
+  function seg2(a,b){ sx.beginPath(); sx.moveTo(a.x,a.y); sx.lineTo(b.x+.01,b.y); sx.stroke(); }
+  function sstep(t){
+    var dt=Math.min(3,Math.max(.2,(t-sLast)/16.7));
+    sLast=t;
+    if(!sx){ sRun=false; return; }
+    if(demo&&!drawing){
+      demoT+=dt/60;
+      var cyc=demoT%4.2;
+      head=cyc<2.8?heartAt(cyc/2.8*Math.PI*2):null;
+    }
+    sx.globalCompositeOperation="destination-out";
+    sx.fillStyle="rgba(0,0,0,"+Math.min(1,.17*dt).toFixed(3)+")";
+    sx.fillRect(0,0,sW,sH);
+    sx.globalCompositeOperation="lighter";
+    sx.lineCap="round";
+    if(head){
+      if(last){
+        sx.strokeStyle="rgba(255,170,70,.3)"; sx.lineWidth=8; seg2(last,head);
+        sx.strokeStyle="rgba(255,250,235,.95)"; sx.lineWidth=2.2; seg2(last,head);
+      }
+      var g=sx.createRadialGradient(head.x,head.y,0,head.x,head.y,18);
+      g.addColorStop(0,"rgba(255,250,230,.85)"); g.addColorStop(1,"rgba(255,150,40,0)");
+      sx.fillStyle=g; sx.fillRect(head.x-18,head.y-18,36,36);
+      emit(head.x,head.y,Math.round(7*Math.min(2,dt)));
+      last={ x:head.x, y:head.y };
+    }else last=null;
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i], ox=p.x, oy=p.y;
+      p.vx*=.95; p.vy=p.vy*.95+.09*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.l+=dt;
+      var k=1-p.l/p.L;
+      if(k<=0){ parts.splice(i,1); continue; }
+      sx.strokeStyle="rgba("+p.c+","+k.toFixed(3)+")"; sx.lineWidth=p.w;
+      seg2({ x:ox, y:oy },p);
+    }
+    if(sVis&&(demo||head||parts.length)) requestAnimationFrame(sstep); else sRun=false;
+  }
+  function startSpark(){ if(sRun||!sx||!sVis) return; sRun=true; sLast=performance.now(); requestAnimationFrame(sstep); }
+  function stopDemo(){ if(demo){ demo=false; head=null; } sPad.classList.add("drawn"); }
+  if(cv&&sPad){
+    var at=function(e){ var r=cv.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; };
+    cv.addEventListener("pointerdown",function(e){
+      drawing=true; sVis=true; stopDemo(); head=at(e); last=null;
+      try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+      startSpark();
+      e.preventDefault();
+    });
+    // with a mouse the sparkler follows the pointer even without a click
+    cv.addEventListener("pointermove",function(e){
+      if(!drawing&&e.pointerType!=="mouse") return;
+      if(!drawing) stopDemo();
+      head=at(e);
+      startSpark();
+    });
+    ["pointerup","pointercancel"].forEach(function(t){ cv.addEventListener(t,function(){ drawing=false; head=null; }); });
+    cv.addEventListener("pointerleave",function(){ if(!drawing) head=null; });
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(es){ sVis=es[es.length-1].isIntersecting; startSpark(); }).observe(sPad);
+    }else sVis=true;
+  }
+
+  /* ---------------- celebrate with us ---------------- */
+  function pageLink(){
+    var m=document.querySelector('meta[name="wedding-id"]');
+    return m&&m.content?location.origin+"/"+m.content:location.href.split("#")[0];
+  }
+  var apple=/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document;
+  function tiles(){
+    var cal=$("calTile"), map=$("mapTile");
+    if(!cfg) return;
+    var hiddenParts=cfg.hiddenSections||[], ev=hiddenParts.indexOf("events")<0&&(cfg.events||[])[0]||null;
+    // Add to calendar: the main date and three hours, with the first event's place. An .ics file on iPhones and iPads.
+    var start=new Date(cfg.weddingDateTimeISO);
+    if(cal){
+      if(isNaN(start)) cal.style.display="none";
+      else{
+        cal.style.display="";
+        var end=new Date(start.getTime()+3*3600000), z=function(d){ return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""); };
+        var g=tx(cfg.groomName), b=tx(cfg.brideName);
+        var title=tx(cfg.title)||(g&&b?g+" & "+b+(lang==="ta"?" திருமணம்":" — Wedding"):g||b||document.title);
+        var where=ev?[tx(ev.place),tx(ev.venue)].filter(Boolean).join(", "):"";
+        if(apple){
+          var esc=function(s){ return String(s).replace(/([,;\\])/g,"\\$1").replace(/\n/g,"\\n"); };
+          var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Online Invitations//EN","BEGIN:VEVENT","UID:"+z(start)+"@invitation",
+            "DTSTAMP:"+z(new Date()),"DTSTART:"+z(start),"DTEND:"+z(end),"SUMMARY:"+esc(title),"LOCATION:"+esc(where),"DESCRIPTION:"+esc(pageLink()),
+            "END:VEVENT","END:VCALENDAR"].join("\r\n");
+          cal.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
+          cal.setAttribute("download","invitation.ics");
+          cal.removeAttribute("target");
+        }else{
+          cal.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+z(start)+"/"+z(end)+
+            "&details="+encodeURIComponent(pageLink())+"&location="+encodeURIComponent(where);
+        }
+      }
+    }
+    // Directions: the first event's map link or place.
+    if(map){
+      var url="";
+      if(ev){
+        if(/^https?:\/\//i.test(ev.mapUrl||"")) url=ev.mapUrl;
+        else{ var q=ev.mapQuery||[tx(ev.place),tx(ev.venue)].filter(Boolean).join(" "); if(q) url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q); }
+      }
+      map.style.display=url?"":"none";
+      if(url) map.href=url;
+    }
+  }
+  // Share: the phone's share sheet where there is one; elsewhere js/invite.js copies the link.
+  var share=$("shareBtn");
+  if(share) share.addEventListener("click",function(e){
+    if(!navigator.share||!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)) return;
+    e.stopImmediatePropagation();
+    navigator.share({ title:document.title, url:pageLink() }).catch(function(){});
+  });
+
+  /* ---------------- labels, render ---------------- */
+  // Labels with data-ta (and placeholders with data-ta-ph) switch to that Tamil text when the guest picks தமிழ்.
+  function labels(root){
+    root.querySelectorAll("[data-ta]").forEach(function(n){
+      if(n.dataset.en===undefined) n.dataset.en=n.textContent;
+      n.textContent=lang==="ta"?n.dataset.ta:n.dataset.en;
+    });
+    root.querySelectorAll("[data-ta-ph]").forEach(function(n){
+      if(n.dataset.enPh===undefined) n.dataset.enPh=n.placeholder;
+      n.placeholder=lang==="ta"?n.dataset.taPh:n.dataset.enPh;
+    });
+  }
+  // A dot between two values only when both show.
+  function sepBetween(box){
+    if(!box) return;
+    var a=[].filter.call(box.querySelectorAll("[data-bind]"),shown).length, sep=box.querySelector(".sep");
+    if(sep) sep.style.display=a===2?"":"none";
+    box.style.display=a?"":"none";
+  }
+  var lastW=0, lastH=0;
+  function relayout(){
+    lastW=window.innerWidth; lastH=window.innerHeight;
+    fitNames(); layoutEvents(); fillMq(); sizeSpark(); tick(); run();
+  }
+  document.addEventListener("invite:render",function(e){
+    lang=e.detail&&e.detail.lang==="ta"?"ta":"en";
+    cfg=e.detail&&e.detail.config||null;
+    labels(document);
+    // A link that isn't open: the runtime hides the opening's button and puts its message in data-bind="verse".
+    html.classList.toggle("closed",!!play&&play.style.display==="none");
+    khs.forEach(function(n){ n.setAttribute("aria-label",split(n)); });
+    dropNames();
+    splitWords();
+    // Events: icons as 3D emoji; the typed date when the day can't be read from it; dots only between two values.
+    document.querySelectorAll("#eventsGrid .ev").forEach(function(ev){
+      var ic=ev.querySelector(".ev-ic"); if(ic) to3d(ic);
+      var when=ev.querySelector(".ev-when");
+      when.classList.toggle("noparse",!shown(when.querySelector('[data-field="day"]')));
+      when.style.display=shown(when)?"":"none";
+      var ds=when.querySelector(".ds"); if(ds) ds.style.display=shown(when.querySelector('[data-field="weekday"]'))?"":"none";
+      var rule=ev.querySelector(".ev-rule");
+      if(rule) rule.style.display=[".ev-time",".ev-place",".ev-venue"].some(function(s){ return shown(ev.querySelector(s)); })?"":"none";
+    });
+    // The countdown and the dates in the ribbon need a main date.
+    var hasDate=shown(document.querySelector(".hd-day"));
+    var cd=$("countdown"); if(cd) cd.style.display=hasDate?"":"none";
+    document.querySelectorAll(".rb-date,.rb-ds").forEach(function(n){ n.style.display=hasDate?"":"none"; });
+    sepBetween(document.querySelector(".hd-wk"));
+    sepBetween(document.querySelector(".cd-when"));
+    // The message section goes when it has neither a message nor a verse; the hashtag band when there's no hashtag.
+    var msg=$("message");
+    if(msg) msg.style.display=shown(tagline)||shown(msg.querySelector('[data-bind="verse"]'))?"":"none";
+    var band=$("tagBand");
+    if(band) band.style.display=shown(band.querySelector('[data-bind="hashtag"]'))?"":"none";
+    tiles();
+    relayout();
+  });
+  window.addEventListener("resize",function(){
+    if(window.innerWidth!==lastW||Math.abs(window.innerHeight-lastH)>120) relayout(); else tick();
+  });
+  if(document.fonts){
+    if(document.fonts.ready) document.fonts.ready.then(relayout);
+    if(document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",relayout);
+  }
+  // New wishes arrive without a full render, so label them as they are added.
+  var wall=$("wishesWall");
+  if(wall&&window.MutationObserver) new MutationObserver(function(){ labels(wall); }).observe(wall,{ childList:true });
+  tick();
+})();
+</script>
+</body>
+</html>
