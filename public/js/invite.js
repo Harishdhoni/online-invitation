@@ -998,7 +998,7 @@ function classicExtras(){
     ticking = false;
     const top = window.scrollY;
     const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.width = (max > 0 ? top / max * 100 : 0) + "%";
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, top / max) : 0).toFixed(4) + ")";
     let current = "hero";
     // Sections this link hides have no offsetParent.
     sections.forEach(s => { if(s.offsetParent && top >= s.offsetTop - innerHeight * 0.5) current = s.id; });

@@ -74,9 +74,10 @@ html[lang="ta"] .section-title{font-family:var(--tamil);font-weight:700;font-siz
 
 /* ============================ SCROLL PROGRESS ============================ */
 #scrollProgress{
-  position:fixed;top:0;left:0;height:3px;width:0;z-index:9000;
+  position:fixed;top:0;left:0;height:3px;width:100%;z-index:9000;
   background:linear-gradient(90deg,var(--gold-dark),var(--gold),var(--gold-light));
-  transition:width .1s linear;
+  /* grows with a transform, which needs no layout while scrolling */
+  transform:scaleX(0);transform-origin:0 50%;will-change:transform;
 }
 
 /* ============================= CURTAIN INTRO ============================= */

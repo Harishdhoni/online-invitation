@@ -355,6 +355,14 @@ Start a new design from a recent starter such as `templates/birthday-sprinkle-ca
   (`.couple{container-type:size}`, `--fh` capped with `cqh`), so they and whatever pops up over them never cover the
   text on short screens. When the stage is as tall as its content (a closed link, reduced motion), `.couple` needs a
   fixed height of its own, or that room measures as zero and the couple vanish.
+- **Scroll scenes (`--p`)**: in the six bride-and-groom designs, `--p` (0 apart → 1 together) is registered with
+  `@property … inherits:false` and set only on the elements whose rules read `var(--p)`; on the stage it restyled every
+  SVG shape each frame (Garden Glow and Moonlit Garden dropped to 12–20 fps). Where `ViewTimeline` exists, the
+  script samples each such part's `transform` and `opacity` along `--p` and replays them as Web Animations tied to the
+  scroll, so the browser moves them on the compositor with no script per frame; other browsers get the eased script
+  path. In a new scene, let `--p` drive only `transform` and `opacity` (anything else, a `transition`, or a CSS
+  animation of the same property keeps that part on the slower script path), and keep looping decorations on
+  `transform`/`opacity` too: one main-thread animation (such as `top`) repaints and re-layerizes the page every frame.
 
 ## Values that must stay in sync
 
